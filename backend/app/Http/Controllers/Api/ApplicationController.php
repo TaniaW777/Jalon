@@ -30,11 +30,14 @@ class ApplicationController extends Controller
         if ($request->filled('search')) {
             $term = trim($request->string('search')->toString());
             if ($term !== '') {
-                $query->where(function ($subQuery) use ($term) {
+                $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+                $pattern = "%{$escapedTerm}%";
+
+                $query->where(function ($subQuery) use ($pattern) {
                     $subQuery
-                        ->where('entreprise', 'like', "%{$term}%")
-                        ->orWhere('poste', 'like', "%{$term}%")
-                        ->orWhere('notes', 'like', "%{$term}%");
+                        ->where('entreprise', 'like', $pattern)
+                        ->orWhere('poste', 'like', $pattern)
+                        ->orWhere('notes', 'like', $pattern);
                 });
             }
         }

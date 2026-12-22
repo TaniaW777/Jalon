@@ -9,6 +9,7 @@ import { ApplicationDetailModal } from './components/ApplicationDetailModal';
 import { OverviewCard } from './components/OverviewCard';
 import { WeeklyProgressCard } from './components/WeeklyProgressCard';
 import { SuccessRateCard } from './components/SuccessRateCard';
+import { MonthlyGoalsCard } from './components/MonthlyGoalsCard';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
@@ -326,29 +327,12 @@ export default function App() {
               </div>
 
               <div className="grid gap-5 lg:grid-cols-3">
-                {/* Objectifs du mois */}
-                <GlowCard className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-6 shadow-sm">
-                  <h2 className="text-sm font-bold text-[#0F172A] mb-4">Objectifs du mois</h2>
-                  <div className="space-y-3 text-xs text-[#334155]">
-                    {[
-                      { done: true, text: 'Postuler à 5 offres tech (5/5)' },
-                      { done: true, text: 'Préparer entretien NovaTech Labs' },
-                      { done: false, text: `Relancer ${followUps.length} candidature(s) en attente` },
-                      { done: false, text: 'Mettre à jour le portfolio GitHub' },
-                    ].map((goal, idx) => (
-                      <div key={idx} className="flex items-center gap-2.5">
-                        <span
-                          className={`flex h-4 w-4 items-center justify-center rounded ${
-                            goal.done ? 'bg-[#1B1D4E] text-white' : 'border border-[#CBD5E1]'
-                          }`}
-                        >
-                          {goal.done && '✓'}
-                        </span>
-                        <span className={goal.done ? 'text-[#64748B]' : 'font-medium'}>{goal.text}</span>
-                      </div>
-                    ))}
-                  </div>
-                </GlowCard>
+                {/* Ce mois-ci (Option A : 100 % calculé) */}
+                <MonthlyGoalsCard
+                  apps={apps}
+                  counts={counts}
+                  followUpsCount={followUps.length}
+                />
 
                 {/* Candidatures actives */}
                 <div className="lg:col-span-2 space-y-3">

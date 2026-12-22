@@ -6,7 +6,7 @@ import { FloatingInput } from '../components/FloatingInput';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function AuthPage({ onLogin, onRegister }) {
+export function AuthPage({ onLogin, onRegister, sessionMessage = '', onClearSessionMessage }) {
   const [mode, setMode] = useState('login');
   const [showPwd, setShowPwd] = useState(false);
   const [showConfirmPwd, setShowConfirmPwd] = useState(false);
@@ -17,6 +17,7 @@ export function AuthPage({ onLogin, onRegister }) {
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (error) setError('');
+    if (sessionMessage && onClearSessionMessage) onClearSessionMessage();
   };
 
   const handleToggleMode = () => {
@@ -118,6 +119,15 @@ export function AuthPage({ onLogin, onRegister }) {
                 : 'Renseignez vos informations pour commencer'}
             </p>
           </div>
+
+          {sessionMessage && !error && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800"
+            >
+              {sessionMessage}
+            </div>
+          )}
 
           {error && (
             <div

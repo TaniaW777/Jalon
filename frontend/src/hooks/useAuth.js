@@ -8,11 +8,14 @@ import {
   setStoredToken,
 } from '../services/api';
 
+const SESSION_EXPIRED_MESSAGE = 'Votre session a expiré. Veuillez vous reconnecter.';
+
 export function useAuth(onNotify) {
   const [user, setUser] = useState(null);
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [readIds, setReadIds] = useState([]);
   const [authLoading, setAuthLoading] = useState(() => Boolean(getStoredToken()));
+  const [sessionMessage, setSessionMessage] = useState('');
 
   const applyAuthenticatedUser = useCallback((userData) => {
     setUser({
@@ -24,6 +27,7 @@ export function useAuth(onNotify) {
     if (Array.isArray(userData.read_notification_ids)) {
       setReadIds(userData.read_notification_ids);
     }
+    setSessionMessage('');
   }, []);
 
   useEffect(() => {
@@ -40,11 +44,14 @@ export function useAuth(onNotify) {
           clearStoredToken();
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return;
         clearStoredToken();
         setUser(null);
         setReadIds([]);
+        if (err?.status === 401) {
+          setSessionMessage(SESSION_EXPIRED_MESSAGE);
+        }
       })
       .finally(() => {
         if (!cancelled) setAuthLoading(false);
@@ -81,6 +88,7 @@ export function useAuth(onNotify) {
       setUser(null);
       setPrefs(DEFAULT_PREFS);
       setReadIds([]);
+      setSessionMessage('');
     }
   }, []);
 
@@ -89,8 +97,13 @@ export function useAuth(onNotify) {
     setUser(null);
     setPrefs(DEFAULT_PREFS);
     setReadIds([]);
-    if (onNotify) onNotify('Votre session a expiré. Veuillez vous reconnecter.');
+    setSessionMessage(SESSION_EXPIRED_MESSAGE);
+    if (onNotify) onNotify(SESSION_EXPIRED_MESSAGE);
   }, [onNotify]);
+
+  const clearSessionMessage = useCallback(() => {
+    setSessionMessage('');
+  }, []);
 
   const saveSettings = async ({ user: nextUser, prefs: nextPrefs }) => {
     try {
@@ -118,6 +131,8 @@ export function useAuth(onNotify) {
     readIds,
     setReadIds,
     authLoading,
+    sessionMessage,
+    clearSessionMessage,
     login,
     register,
     logout,

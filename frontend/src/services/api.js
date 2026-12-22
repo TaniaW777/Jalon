@@ -1,5 +1,6 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
 const TOKEN_STORAGE_KEY = 'jalon_auth_token';
+export const DEFAULT_TIMEOUT_MS = 15000;
 
 export class ApiError extends Error {
   constructor(message, { status = 0, errors = null } = {}) {
@@ -54,7 +55,13 @@ function extractErrorMessage(data, status) {
   return 'Une erreur est survenue lors de la communication avec le serveur.';
 }
 
-async function request(path, { method = 'GET', body, token } = {}) {
+async function request(path, { method = 'GET', body, token, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new ApiError('Vous semblez hors ligne. Vérifiez votre connexion internet.', {
+      status: 0,
+    });
+  }
+
   const authToken = token !== undefined ? token : getStoredToken();
   const headers = {
     Accept: 'application/json',
@@ -67,18 +74,33 @@ async function request(path, { method = 'GET', body, token } = {}) {
     headers.Authorization = `Bearer ${authToken}`;
   }
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId =
+    controller && timeoutMs > 0
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : null;
+
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller?.signal,
     });
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError(
+        'Le serveur met trop de temps à répondre. Veuillez réessayer.',
+        { status: 408 }
+      );
+    }
     throw new ApiError(
       "Impossible de contacter le serveur. Vérifiez que l'API Laravel est démarrée.",
       { status: 0 }
     );
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
   }
 
   if (response.status === 204) {

@@ -32,6 +32,8 @@ export default function App() {
     readIds,
     setReadIds,
     authLoading,
+    sessionMessage,
+    clearSessionMessage,
     login,
     register,
     logout,
@@ -113,7 +115,16 @@ export default function App() {
     );
   }
 
-  if (!user) return <AuthPage onLogin={login} onRegister={register} />;
+  if (!user) {
+    return (
+      <AuthPage
+        onLogin={login}
+        onRegister={register}
+        sessionMessage={sessionMessage}
+        onClearSessionMessage={clearSessionMessage}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#E9EBF0] p-3 sm:p-5 flex justify-center items-start">

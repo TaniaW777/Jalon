@@ -17,7 +17,7 @@ import {
   needsFollowUp,
   formatDateFR,
 } from './utils/dates';
-import { deriveNotifications } from './utils/notifications';
+import { useNotifications } from './hooks/useNotifications';
 import {
   STATUS_ORDER,
   TYPE_ORDER,
@@ -32,7 +32,6 @@ export default function App() {
   const [page, setPage] = useState('dashboard'); // dashboard | list | kanban | followups | stats | notifications | settings
   const [settingsTab, setSettingsTab] = useState('profile'); // profile | notifications | appearance | account
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
-  const [readIds, setReadIds] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all'); // all | stage | alternance | emploi
@@ -78,29 +77,14 @@ export default function App() {
     [apps, prefs.followUpDays]
   );
 
-  const notifications = useMemo(
-    () => deriveNotifications(apps, prefs),
-    [apps, prefs]
-  );
-
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => !readIds.includes(n.id)).length,
-    [notifications, readIds]
-  );
-
-  const markAsRead = (id) => {
-    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  };
-
-  const markAllAsRead = () => {
-    if (unreadCount === 0) return;
-    setReadIds((prev) => {
-      const next = new Set(prev);
-      notifications.forEach((n) => next.add(n.id));
-      return Array.from(next);
-    });
-    notify('Toutes les notifications ont été marquées comme lues.');
-  };
+  const {
+    notifications,
+    readIds,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    resetReadNotifications,
+  } = useNotifications(apps, prefs, notify);
 
   const openNotificationSettings = () => {
     setSettingsTab('notifications');
@@ -111,11 +95,6 @@ export default function App() {
     setUser(nextUser);
     setPrefs(nextPrefs);
     notify('Paramètres enregistrés avec succès.');
-  };
-
-  const handleResetReadNotifications = () => {
-    setReadIds([]);
-    notify('Notifications réinitialisées comme non lues.');
   };
 
   const handleTypeSelect = (typeKey) => {
@@ -333,7 +312,7 @@ export default function App() {
               appsCount={apps.length}
               readCount={readIds.length}
               onSaveSettings={handleSaveSettings}
-              onResetReadNotifications={handleResetReadNotifications}
+              onResetReadNotifications={resetReadNotifications}
               onLogout={() => setUser(null)}
             />
           )}

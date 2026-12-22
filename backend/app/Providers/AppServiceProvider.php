@@ -27,5 +27,25 @@ class AppServiceProvider extends ServiceProvider
                 ], 429, $headers);
             });
         });
+
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(5)->by((string) $request->ip())->response(function (Request $request, array $headers) {
+                return response()->json([
+                    'code' => 'TOO_MANY_REQUESTS',
+                    'message' => "Trop de tentatives d'inscription. Veuillez réessayer dans une minute.",
+                ], 429, $headers);
+            });
+        });
+
+        RateLimiter::for('api', function (Request $request) {
+            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
+
+            return Limit::perMinute(60)->by($key)->response(function (Request $request, array $headers) {
+                return response()->json([
+                    'code' => 'TOO_MANY_REQUESTS',
+                    'message' => 'Trop de requêtes. Veuillez réessayer dans quelques instants.',
+                ], 429, $headers);
+            });
+        });
     }
 }

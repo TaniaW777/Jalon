@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($key)->response(function (Request $request, array $headers) {
                 return response()->json([
+                    'code' => 'TOO_MANY_REQUESTS',
                     'message' => 'Trop de tentatives de connexion. Veuillez réessayer dans une minute.',
                 ], 429, $headers);
             });

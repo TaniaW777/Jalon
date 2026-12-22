@@ -8,6 +8,7 @@ import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
 import { OverviewCard } from './components/OverviewCard';
 import { WeeklyProgressCard } from './components/WeeklyProgressCard';
+import { SuccessRateCard } from './components/SuccessRateCard';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
@@ -321,25 +322,7 @@ export default function App() {
                 <WeeklyProgressCard apps={apps} />
 
                 {/* Objectif & Succès */}
-                <GlowCard className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-6 shadow-sm flex flex-col justify-between">
-                  <div>
-                    <h2 className="text-sm font-bold text-[#0F172A]">Objectif & Succès</h2>
-                    <p className="text-xs text-[#64748B]">Taux de réponse actuel</p>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 my-2">
-                    <ul className="space-y-2 text-xs text-[#475569]">
-                      <li className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#FF7B54]" /> Envoyées ({counts.envoyee})</li>
-                      <li className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#EAB308]" /> Entretiens ({counts.entretien})</li>
-                      <li className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#16A34A]" /> Acceptées ({counts.acceptee})</li>
-                    </ul>
-                    <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-[8px] border-[#5A67F2]">
-                      <div className="text-center">
-                        <p className="text-lg font-bold text-[#0F172A] tabular-nums">{responseRate}%</p>
-                        <p className="text-[9px] text-[#64748B]">Réponses</p>
-                      </div>
-                    </div>
-                  </div>
-                </GlowCard>
+                <SuccessRateCard counts={counts} responseRate={responseRate} />
               </div>
 
               <div className="grid gap-5 lg:grid-cols-3">

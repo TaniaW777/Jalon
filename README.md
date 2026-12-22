@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="frontend/public/favicon.svg" alt="Emblème Jalon" width="88" height="88">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-jalon-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/logo-jalon.svg">
+    <img alt="Jalon" src="docs/logo-jalon.svg" width="280">
+  </picture>
 </p>
-
-<h1 align="center">Jalon</h1>
 
 <p align="center"><strong>Postuler. Suivre. Relancer. Avancer.</strong></p>
 

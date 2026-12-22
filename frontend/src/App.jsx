@@ -1,18 +1,13 @@
 import React, { useState, useMemo } from 'react';
-import { GlowCard } from './components/GlowCard';
-import { StatusBadge } from './components/StatusBadge';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
-import { OverviewCard } from './components/OverviewCard';
-import { WeeklyProgressCard } from './components/WeeklyProgressCard';
-import { SuccessRateCard } from './components/SuccessRateCard';
-import { MonthlyGoalsCard } from './components/MonthlyGoalsCard';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { ApplicationsListPage } from './pages/ApplicationsListPage';
 import { KanbanPage } from './pages/KanbanPage';
 import { FollowUpsPage } from './pages/FollowUpsPage';
@@ -24,13 +19,11 @@ import {
   formatDateFR,
 } from './utils/dates';
 import {
-  STATUS_CONFIG,
   STATUS_ORDER,
   TYPE_ORDER,
   DEFAULT_PREFS,
 } from './data/constants';
 import { INITIAL_APPLICATIONS } from './data/mockData';
-import { Plus } from 'lucide-react';
 
 // --- APPLICATION PRINCIPALE ---
 export default function App() {
@@ -314,86 +307,15 @@ export default function App() {
 
           {/* PAGE 1 : TABLEAU DE BORD */}
           {page === 'dashboard' && (
-            <div className="space-y-6">
-              <div className="grid gap-5 lg:grid-cols-3">
-                {/* Carte sombre Vue d'ensemble */}
-                <OverviewCard totalApps={apps.length} counts={counts} />
-
-                {/* Progression hebdomadaire */}
-                <WeeklyProgressCard apps={apps} />
-
-                {/* Objectif & Succès */}
-                <SuccessRateCard counts={counts} responseRate={responseRate} />
-              </div>
-
-              <div className="grid gap-5 lg:grid-cols-3">
-                {/* Ce mois-ci (Option A : 100 % calculé) */}
-                <MonthlyGoalsCard
-                  apps={apps}
-                  counts={counts}
-                  followUpsCount={followUps.length}
-                />
-
-                {/* Candidatures actives */}
-                <div className="lg:col-span-2 space-y-3">
-                  <h2 className="text-sm font-bold text-[#0F172A]">Candidatures actives ({followUps.length + counts.entretien})</h2>
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    {apps.slice(0, 2).map((app) => (
-                      <GlowCard
-                        key={app.id}
-                        onClick={() => setSelected(app)}
-                        className="cursor-pointer rounded-[20px] bg-white border border-[#E2E8F0]/80 p-4 shadow-sm flex flex-col justify-between"
-                      >
-                        <div>
-                          <p className="font-bold text-sm text-[#0F172A]">{app.entreprise}</p>
-                          <p className="text-xs text-[#64748B] mt-1 line-clamp-2">{app.poste}</p>
-                        </div>
-                        <div className="mt-4 flex items-center justify-between">
-                          <StatusBadge
-                            status={app.statut}
-                            showFollowUp={needsFollowUp(app, prefs.followUpDays)}
-                            days={getDaysSince(app.date_envoi)}
-                          />
-                        </div>
-                      </GlowCard>
-                    ))}
-                    <button
-                      onClick={openCreate}
-                      className="rounded-[20px] border-2 border-dashed border-[#CBD5E1] bg-white/50 p-4 flex flex-col items-center justify-center gap-2 text-xs font-semibold text-[#475569] transition hover:border-[#5A67F2] hover:text-[#5A67F2]"
-                    >
-                      <Plus className="h-5 w-5" />
-                      Ajouter une expédition
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dernières expéditions */}
-              <div className="space-y-3">
-                <h2 className="text-sm font-bold text-[#0F172A]">Dernières expéditions</h2>
-                <div className="grid gap-4 md:grid-cols-3">
-                  {apps.slice(0, 3).map((app, idx) => (
-                    <GlowCard
-                      key={app.id}
-                      onClick={() => setSelected(app)}
-                      className={`cursor-pointer rounded-[22px] p-5 shadow-sm ${
-                        idx === 0
-                          ? 'bg-[#1B1D4E] text-white'
-                          : 'bg-white border border-[#E2E8F0]/80 text-[#0F172A]'
-                      }`}
-                    >
-                      <p className="font-bold text-sm">{app.entreprise}</p>
-                      <p className={`text-xs mt-1 ${idx === 0 ? 'text-white/75' : 'text-[#64748B]'}`}>
-                        {app.poste}
-                      </p>
-                      <p className={`text-[11px] mt-4 font-semibold ${idx === 0 ? 'text-[#C7F464]' : 'text-[#5A67F2]'}`}>
-                        Statut : {STATUS_CONFIG[app.statut].label} · {formatDateFR(app.date_envoi)}
-                      </p>
-                    </GlowCard>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <DashboardPage
+              apps={apps}
+              counts={counts}
+              followUpsCount={followUps.length}
+              responseRate={responseRate}
+              followUpDays={prefs.followUpDays}
+              onSelectApp={setSelected}
+              onOpenCreate={openCreate}
+            />
           )}
 
           {/* PAGE 2 : LISTE (CANDIDATURES) */}

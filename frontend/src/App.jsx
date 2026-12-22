@@ -3,6 +3,7 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { JalonLogo } from './components/JalonLogo';
+import { LoadingSkeleton } from './components/LoadingSkeleton';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
 import { AuthPage } from './pages/AuthPage';
@@ -184,9 +185,7 @@ export default function App() {
           )}
 
           {appsLoading && apps.length === 0 ? (
-            <div className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-10 text-center text-sm text-[#64748B]">
-              Chargement de vos candidatures…
-            </div>
+            <LoadingSkeleton />
           ) : (
             <>
               {/* PAGE 1 : TABLEAU DE BORD */}

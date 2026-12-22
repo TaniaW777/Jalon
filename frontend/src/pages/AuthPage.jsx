@@ -4,6 +4,8 @@ import authHeroImg from '../assets/auth-hero.png';
 import { JalonLogo } from '../components/JalonLogo';
 import { FloatingInput } from '../components/FloatingInput';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function AuthPage({ onSuccess }) {
   const [mode, setMode] = useState('login');
   const [showPwd, setShowPwd] = useState(false);
@@ -11,24 +13,58 @@ export function AuthPage({ onSuccess }) {
   const [form, setForm] = useState({ nom: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
 
+  const updateField = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (error) setError('');
+  };
+
+  const handleToggleMode = () => {
+    setMode((prev) => (prev === 'login' ? 'register' : 'login'));
+    setForm((prev) => ({ ...prev, confirm: '' }));
+    setShowPwd(false);
+    setShowConfirmPwd(false);
+    setError('');
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
-    if (!form.email.trim() || !form.password.trim()) {
-      setError('Veuillez renseigner votre adresse email et votre mot de passe.');
+
+    const trimmedEmail = form.email.trim();
+    const trimmedName = form.nom.trim();
+
+    if (mode === 'register' && !trimmedName) {
+      setError('Veuillez indiquer votre nom complet.');
+      return;
+    }
+    if (!trimmedEmail) {
+      setError('Veuillez renseigner votre adresse email.');
+      return;
+    }
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setError('Veuillez saisir une adresse email valide.');
+      return;
+    }
+    if (!form.password.trim()) {
+      setError('Veuillez renseigner votre mot de passe.');
       return;
     }
     if (mode === 'register') {
-      if (!form.nom.trim()) return setError('Veuillez indiquer votre nom.');
+      if (form.password.length < 6) {
+        setError('Le mot de passe doit contenir au moins 6 caractères.');
+        return;
+      }
       if (form.password !== form.confirm) {
-        return setError('Les mots de passe ne correspondent pas.');
+        setError('Les mots de passe ne correspondent pas.');
+        return;
       }
     }
-    const trimmedEmail = form.email.trim();
-    const fallbackName = trimmedEmail.split('@')[0]?.replace(/[._-]+/g, ' ').trim() || 'Utilisateur';
+
+    const fallbackName =
+      trimmedEmail.split('@')[0]?.replace(/[._-]+/g, ' ').trim() || 'Utilisateur';
     const displayName =
       mode === 'register'
-        ? form.nom.trim()
+        ? trimmedName
         : fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1);
 
     onSuccess({
@@ -73,32 +109,38 @@ export function AuthPage({ onSuccess }) {
           </div>
 
           {error && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700"
+            >
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {mode === 'register' && (
               <FloatingInput
+                id="auth-nom"
                 label="Nom"
                 value={form.nom}
-                onChange={(e) => setForm({ ...form, nom: e.target.value })}
+                onChange={(e) => updateField('nom', e.target.value)}
                 placeholder="Tania"
               />
             )}
             <FloatingInput
+              id="auth-email"
               label="Adresse email"
               type="email"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => updateField('email', e.target.value)}
               placeholder="exemple@gmail.com"
             />
             <FloatingInput
+              id="auth-password"
               label="Mot de passe"
               type={showPwd ? 'text' : 'password'}
               value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              onChange={(e) => updateField('password', e.target.value)}
               placeholder="••••••••••••"
               rightIcon={
                 <button
@@ -113,10 +155,11 @@ export function AuthPage({ onSuccess }) {
             />
             {mode === 'register' && (
               <FloatingInput
+                id="auth-confirm"
                 label="Confirmer le mot de passe"
                 type={showConfirmPwd ? 'text' : 'password'}
                 value={form.confirm}
-                onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+                onChange={(e) => updateField('confirm', e.target.value)}
                 placeholder="••••••••••••"
                 rightIcon={
                   <button
@@ -147,10 +190,7 @@ export function AuthPage({ onSuccess }) {
             {mode === 'login' ? 'Pas encore de compte ? ' : 'Déjà un compte ? '}
             <button
               type="button"
-              onClick={() => {
-                setMode(mode === 'login' ? 'register' : 'login');
-                setError('');
-              }}
+              onClick={handleToggleMode}
               className="font-semibold text-[#5A67F2] hover:underline"
             >
               {mode === 'login' ? "S'inscrire" : 'Se connecter'}

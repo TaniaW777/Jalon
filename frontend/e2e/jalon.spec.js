@@ -12,8 +12,8 @@ test.describe('Jalon E2E (authentification, CRUD, autosave et expiration 401)', 
     await page.evaluate(() => window.localStorage.clear());
     await page.reload();
 
-    await page.getByLabel('Adresse email').fill(DEMO_EMAIL);
-    await page.getByLabel('Mot de passe').fill(DEMO_PASSWORD);
+    await page.getByLabel('Adresse email', { exact: true }).fill(DEMO_EMAIL);
+    await page.getByLabel('Mot de passe', { exact: true }).fill(DEMO_PASSWORD);
     await page.getByRole('button', { name: 'Se connecter' }).click();
 
     await expect(page.getByRole('heading', { name: /Bonjour, Camille/i })).toBeVisible();

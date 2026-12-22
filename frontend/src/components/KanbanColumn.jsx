@@ -47,11 +47,11 @@ export function KanbanColumn({
         >
           <p className="font-bold text-sm text-[#0F172A]">{app.entreprise}</p>
           <p className="text-xs text-[#64748B] mt-1">{app.poste}</p>
-          <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
-            <span className="tabular-nums">{formatDateFR(app.date_envoi)}</span>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
+            <span className="tabular-nums whitespace-nowrap">{formatDateFR(app.date_envoi)}</span>
             <div className="flex items-center gap-1.5">
               {needsFollowUp(app, followUpDays) && (
-                <span className="rounded-full bg-[#FFF1EC] px-2 py-0.5 font-semibold text-[#C2410C]">
+                <span className="whitespace-nowrap rounded-full bg-[#FFF1EC] px-2 py-0.5 text-[10px] font-semibold text-[#C2410C]">
                   À relancer · {getDaysSince(app.date_envoi)} j
                 </span>
               )}

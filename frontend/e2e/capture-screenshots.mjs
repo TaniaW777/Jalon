@@ -26,7 +26,7 @@ async function run() {
 
   try {
     const context = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
+      viewport: { width: 1280, height: 880 },
       deviceScaleFactor: 1,
     });
     const page = await context.newPage();
@@ -43,8 +43,8 @@ async function run() {
     });
 
     // Connexion avec le compte fictif CaptureSeeder
-    await page.getByLabel('Adresse email').fill(DEMO_EMAIL);
-    await page.getByLabel('Mot de passe').fill(DEMO_PASSWORD);
+    await page.getByLabel('Adresse email', { exact: true }).fill(DEMO_EMAIL);
+    await page.getByLabel('Mot de passe', { exact: true }).fill(DEMO_PASSWORD);
     await page.getByRole('button', { name: 'Se connecter' }).click();
     await page.getByRole('heading', { name: /Bonjour, Camille/i }).waitFor();
     await page.getByText('NovaTech Labs').first().waitFor();
@@ -59,7 +59,7 @@ async function run() {
     // 3. Liste des candidatures
     await page.getByRole('button', { name: 'Candidatures' }).click();
     await page.getByRole('heading', { name: 'Candidatures' }).waitFor();
-    await page.getByText('Atelier Kora').first().waitFor();
+    await page.getByRole('row', { name: /Atelier Kora/i }).waitFor();
     await waitForStableUI(page);
     await page.screenshot({
       path: path.join(OUTPUT_DIR, '03-liste-candidatures.png'),

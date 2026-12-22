@@ -7,6 +7,7 @@ import { CenteredModal } from './components/CenteredModal';
 import { StatusBadge } from './components/StatusBadge';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
+import { Toast } from './components/Toast';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import {
@@ -35,7 +36,6 @@ import {
   Edit3,
   Trash2,
   Filter,
-  Sparkles,
 } from 'lucide-react';
 
 // --- ÉCRAN DE CONNEXION / INSCRIPTION ---
@@ -484,12 +484,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#E9EBF0] p-3 sm:p-5 flex justify-center items-start">
-      {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-[#1B1D4E] px-4 py-3 text-xs font-semibold text-white shadow-xl">
-          <Sparkles className="h-4 w-4 text-[#C7F464]" />
-          {toast}
-        </div>
-      )}
+      <Toast message={toast} />
 
       {/* Grand cadre blanc arrondi flottant */}
       <div

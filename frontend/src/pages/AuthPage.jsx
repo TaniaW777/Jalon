@@ -136,6 +136,8 @@ export function AuthPage({ onLogin, onRegister }) {
                 value={form.nom}
                 onChange={(e) => updateField('nom', e.target.value)}
                 placeholder="Tania"
+                autoComplete="name"
+                required
               />
             )}
             <FloatingInput
@@ -145,6 +147,8 @@ export function AuthPage({ onLogin, onRegister }) {
               value={form.email}
               onChange={(e) => updateField('email', e.target.value)}
               placeholder="exemple@gmail.com"
+              autoComplete="email"
+              required
             />
             <FloatingInput
               id="auth-password"
@@ -153,14 +157,16 @@ export function AuthPage({ onLogin, onRegister }) {
               value={form.password}
               onChange={(e) => updateField('password', e.target.value)}
               placeholder="••••••••••••"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              required
               rightIcon={
                 <button
                   type="button"
                   onClick={() => setShowPwd(!showPwd)}
                   aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                  className="text-[#64748B] hover:text-[#0F172A]"
+                  className="text-[#64748B] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] rounded"
                 >
-                  {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPwd ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                 </button>
               }
             />
@@ -172,6 +178,8 @@ export function AuthPage({ onLogin, onRegister }) {
                 value={form.confirm}
                 onChange={(e) => updateField('confirm', e.target.value)}
                 placeholder="••••••••••••"
+                autoComplete="new-password"
+                required
                 rightIcon={
                   <button
                     type="button"
@@ -181,9 +189,9 @@ export function AuthPage({ onLogin, onRegister }) {
                         ? 'Masquer la confirmation du mot de passe'
                         : 'Afficher la confirmation du mot de passe'
                     }
-                    className="text-[#64748B] hover:text-[#0F172A]"
+                    className="text-[#64748B] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] rounded"
                   >
-                    {showConfirmPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showConfirmPwd ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 }
               />

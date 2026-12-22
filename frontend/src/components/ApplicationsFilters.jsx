@@ -16,21 +16,30 @@ export function ApplicationsFilters({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94A3B8]" />
+          <Search
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]"
+            aria-hidden="true"
+          />
           <input
-            type="text"
+            type="search"
+            aria-label="Rechercher une candidature"
             placeholder="Rechercher une entreprise, un poste…"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full rounded-full border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 py-2 text-sm outline-none focus:border-[#5A67F2] focus:bg-white"
+            className="w-full rounded-full border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 py-2 text-sm outline-none focus:border-[#5A67F2] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#5A67F2]/30"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Filter className="h-3.5 w-3.5 text-[#94A3B8] mr-1" />
+        <div
+          role="group"
+          aria-label="Filtrer par statut"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <Filter className="h-3.5 w-3.5 text-[#64748B] mr-1" aria-hidden="true" />
           <button
             type="button"
+            aria-pressed={statusFilter === 'all'}
             onClick={() => onStatusFilterChange('all')}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-1 ${
               statusFilter === 'all' ? 'bg-[#1B1D4E] text-white' : 'bg-[#F1F5F9] text-[#475569]'
             }`}
           >
@@ -40,8 +49,9 @@ export function ApplicationsFilters({
             <button
               key={s}
               type="button"
+              aria-pressed={statusFilter === s}
               onClick={() => onStatusFilterChange(s)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-1 ${
                 statusFilter === s ? 'bg-[#5A67F2] text-white' : 'bg-[#F1F5F9] text-[#475569]'
               }`}
             >

@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
+import { OverviewCard } from './components/OverviewCard';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
@@ -313,29 +314,7 @@ export default function App() {
             <div className="space-y-6">
               <div className="grid gap-5 lg:grid-cols-3">
                 {/* Carte sombre Vue d'ensemble */}
-                <GlowCard className="rounded-[24px] bg-[#1B1D4E] p-6 text-white shadow-lg">
-                  <h2 className="text-sm font-semibold text-white/90">Vue d&apos;ensemble</h2>
-                  <div className="mt-4 flex items-baseline gap-6">
-                    <div>
-                      <span className="text-4xl font-bold tabular-nums">{apps.length}</span>
-                      <p className="text-[11px] text-white/65">Candidatures lancées</p>
-                    </div>
-                    <div>
-                      <span className="text-4xl font-bold tabular-nums">{counts.acceptee}</span>
-                      <p className="text-[11px] text-white/65">Sommet atteint</p>
-                    </div>
-                  </div>
-                  <div className="mt-6 grid grid-cols-3 gap-2.5">
-                    {['envoyee', 'entretien', 'acceptee'].map((s) => (
-                      <div key={s} className="rounded-2xl bg-white p-3 text-center text-[#0F172A]">
-                        <p className="text-lg font-bold tabular-nums">{counts[s]}</p>
-                        <p className="text-[10px] font-medium text-[#64748B]">
-                          {STATUS_CONFIG[s].label}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </GlowCard>
+                <OverviewCard totalApps={apps.length} counts={counts} />
 
                 {/* Progression hebdomadaire */}
                 <GlowCard className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-6 shadow-sm flex flex-col justify-between">

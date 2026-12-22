@@ -57,6 +57,7 @@ export function Header({
         <button
           type="button"
           onClick={() => onSelectPage('notifications')}
+          aria-current={page === 'notifications' ? 'page' : undefined}
           aria-label={
             unreadCount > 0 ? `Notifications (${unreadCount} non lues)` : 'Notifications'
           }
@@ -67,7 +68,7 @@ export function Header({
               : 'bg-white border-[#E2E8F0] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
           }`}
         >
-          <Bell className="h-4 w-4" />
+          <Bell className="h-4 w-4" aria-hidden="true" />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#3442D9] px-1 text-[9px] font-bold text-white ring-2 ring-white tabular-nums">
               {unreadCount}
@@ -77,6 +78,7 @@ export function Header({
         <button
           type="button"
           onClick={() => onSelectPage('settings')}
+          aria-current={page === 'settings' ? 'page' : undefined}
           aria-label="Paramètres"
           title="Paramètres"
           className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2 ${
@@ -85,7 +87,7 @@ export function Header({
               : 'bg-white border-[#E2E8F0] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
           }`}
         >
-          <Settings className="h-4 w-4" />
+          <Settings className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </header>

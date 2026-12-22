@@ -36,7 +36,7 @@ export function Sidebar({
           <JalonLogo className="h-10 w-auto" />
         </div>
 
-        <nav className="space-y-1">
+        <nav aria-label="Navigation principale" className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = page === item.id;
@@ -44,15 +44,16 @@ export function Sidebar({
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => onSelectPage(item.id)}
-                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2 ${
                   active
                     ? 'bg-[#5A67F2] text-white shadow-[0_6px_16px_rgba(90,103,242,0.3)]'
                     : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                   {item.label}
                 </span>
                 {item.badge > 0 && (
@@ -113,6 +114,7 @@ export function Sidebar({
       <div className="pt-3 md:pt-5 border-t border-[#F1F5F9] space-y-3">
         <button
           type="button"
+          aria-current={page === 'settings' ? 'page' : undefined}
           onClick={() => onSelectPage('settings')}
           className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2 ${
             page === 'settings'

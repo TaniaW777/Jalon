@@ -116,6 +116,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#E9EBF0] p-3 sm:p-5 flex justify-center items-start">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-xl focus:bg-[#1B1D4E] focus:px-4 focus:py-2.5 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#5A67F2]"
+      >
+        Aller au contenu principal
+      </a>
       <Toast message={toast} />
 
       {/* Grand cadre blanc arrondi flottant */}
@@ -144,7 +150,9 @@ export default function App() {
 
         {/* CONTENU PRINCIPAL */}
         <main
-          className={`relative z-10 flex-1 overflow-y-auto ${
+          id="main-content"
+          tabIndex={-1}
+          className={`relative z-10 flex-1 overflow-y-auto focus:outline-none ${
             prefs.density === 'compact' ? 'p-4 sm:p-6 space-y-4' : 'p-5 sm:p-8 space-y-6'
           }`}
         >

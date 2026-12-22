@@ -22,6 +22,7 @@ export function KanbanPage({ apps, followUpDays, onChangeStatus, onSelectApp }) 
           followUpDays={followUpDays}
           onDragStartApp={setDragId}
           onDropStatus={handleDropStatus}
+          onMoveStatus={onChangeStatus}
           onSelectApp={onSelectApp}
         />
       ))}

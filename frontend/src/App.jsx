@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import authHeroImg from './assets/auth-hero.png';
 import { JalonLogo } from './components/JalonLogo';
-import { FloatingInput } from './components/ui';
+import { FloatingInput } from './components/FloatingInput';
 import { GlowCard } from './components/GlowCard';
 import { CenteredModal } from './components/CenteredModal';
 import { StatusBadge } from './components/StatusBadge';

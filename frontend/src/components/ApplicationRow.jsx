@@ -5,10 +5,21 @@ import { TYPE_CONFIG } from '../data/constants';
 import { formatDateFR, getDaysSince, needsFollowUp } from '../utils/dates';
 
 export function ApplicationRow({ app, followUpDays, onSelect }) {
+  const handleKeyDown = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onSelect(app);
+    }
+  };
+
   return (
     <tr
+      tabIndex={0}
+      aria-label={`Ouvrir la fiche ${app.entreprise} — ${app.poste}`}
       onClick={() => onSelect(app)}
-      className="cursor-pointer transition hover:bg-[#F8FAFC]"
+      onKeyDown={handleKeyDown}
+      className="cursor-pointer transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:bg-[#EEF2FF]/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#5A67F2]"
     >
       <td className="py-3.5 pr-4 font-bold text-[#0F172A]">{app.entreprise}</td>
       <td className="py-3.5 px-4 text-[#475569]">{app.poste}</td>

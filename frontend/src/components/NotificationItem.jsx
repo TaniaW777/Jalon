@@ -16,11 +16,22 @@ export function NotificationItem({
 }) {
   const Icon = TYPE_ICONS[item.type] || Bell;
 
+  const handleKeyDown = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onMarkAsRead(item.id);
+    }
+  };
+
   return (
     <li>
       <div
+        role="button"
+        tabIndex={0}
         onClick={() => onMarkAsRead(item.id)}
-        className="group flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-5 sm:px-6 py-4 transition cursor-pointer bg-white hover:bg-[#F8FAFC]"
+        onKeyDown={handleKeyDown}
+        className="group flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-5 sm:px-6 py-4 transition cursor-pointer bg-white hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:bg-[#EEF2FF]/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3442D9]"
       >
         <div className="flex items-start gap-3.5 min-w-0">
           {/* Point bleu roi uniquement sur les non lues */}

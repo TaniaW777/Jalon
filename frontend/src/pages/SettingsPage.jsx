@@ -8,21 +8,15 @@ import {
   RotateCcw,
   Check,
 } from 'lucide-react';
-import { FloatingInput } from '../components/FloatingInput';
 import { ToggleSwitch } from '../components/ToggleSwitch';
+import { ProfileSettingsTab } from '../components/ProfileSettingsTab';
+import { NotificationsSettingsTab } from '../components/NotificationsSettingsTab';
 
 const SETTINGS_TABS = [
   { id: 'profile', label: 'Profil', icon: User },
   { id: 'notifications', label: 'Notifications & Relances', icon: Bell },
   { id: 'appearance', label: 'Apparence', icon: Palette },
   { id: 'account', label: 'Compte', icon: Shield },
-];
-
-const FOLLOW_UP_OPTIONS = [
-  { value: 5, label: '5 jours' },
-  { value: 7, label: '7 jours (par défaut)' },
-  { value: 10, label: '10 jours' },
-  { value: 14, label: '14 jours' },
 ];
 
 export function SettingsPage({
@@ -118,112 +112,21 @@ export function SettingsPage({
 
         {/* ONGLET 1 : PROFIL */}
         {activeTab === 'profile' && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-lg font-bold text-[#0F172A]">Profil & préférences</h2>
-              <p className="mt-0.5 text-xs text-[#64748B]">
-                Ces informations apparaissent dans votre tableau de bord et votre barre latérale.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8F0]/80 bg-[#F8FAFC] p-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1B1D4E] text-base font-bold text-white shadow-sm">
-                {(draftName.trim()[0] || user.name[0] || 'J').toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-[#0F172A] truncate">
-                  {draftName.trim() || 'Utilisateur'}
-                </p>
-                <p className="text-xs text-[#64748B] truncate">
-                  {draftEmail.trim() || 'exemple@jalon.fr'}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FloatingInput
-                id="settings-fullname"
-                label="Nom complet"
-                value={draftName}
-                onChange={(e) => setDraftName(e.target.value)}
-                placeholder="ex. Tania"
-              />
-              <FloatingInput
-                id="settings-email"
-                label="Adresse email"
-                type="email"
-                value={draftEmail}
-                onChange={(e) => setDraftEmail(e.target.value)}
-                placeholder="tania@jalon.fr"
-              />
-            </div>
-          </div>
+          <ProfileSettingsTab
+            user={user}
+            draftName={draftName}
+            draftEmail={draftEmail}
+            onChangeName={setDraftName}
+            onChangeEmail={setDraftEmail}
+          />
         )}
 
         {/* ONGLET 2 : NOTIFICATIONS & RELANCES */}
         {activeTab === 'notifications' && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-lg font-bold text-[#0F172A]">Relances & Notifications</h2>
-              <p className="mt-0.5 text-xs text-[#64748B]">
-                Personnalisez le seuil de relance automatique et les alertes affichées dans Jalon.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="relative pt-2.5">
-                <label
-                  htmlFor="settings-followup-days"
-                  className="absolute left-3 top-0 z-10 bg-white px-1.5 text-[11px] font-semibold text-[#1E293B]"
-                >
-                  Délai de relance automatique
-                </label>
-                <select
-                  id="settings-followup-days"
-                  value={draftPrefs.followUpDays}
-                  onChange={(e) =>
-                    setDraftPrefs((prev) => ({
-                      ...prev,
-                      followUpDays: Number(e.target.value),
-                    }))
-                  }
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3.5 text-sm text-[#0F172A] shadow-[0_4px_14px_rgba(15,23,42,0.05)] outline-none transition hover:border-[#94A3B8] focus:border-[#5A67F2] focus:shadow-[0_4px_18px_rgba(90,103,242,0.16)]"
-                >
-                  {FOLLOW_UP_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <p className="text-[11px] text-[#64748B] pl-1">
-                Toute candidature au statut « Envoyée » depuis au moins{' '}
-                <strong className="text-[#0F172A]">{draftPrefs.followUpDays} jours</strong> sera
-                signalée « À relancer » dans toute l&apos;application.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <ToggleSwitch
-                id="toggle-alert-followup"
-                label="Alerte de relance"
-                description="Signaler lorsqu’une candidature envoyée dépasse le délai de relance choisi."
-                checked={draftPrefs.alertFollowUp}
-                onChange={(val) =>
-                  setDraftPrefs((prev) => ({ ...prev, alertFollowUp: val }))
-                }
-              />
-              <ToggleSwitch
-                id="toggle-alert-interview"
-                label="Rappel d'entretien"
-                description="Afficher une notification pour suivre vos candidatures en phase d’entretien."
-                checked={draftPrefs.alertInterview}
-                onChange={(val) =>
-                  setDraftPrefs((prev) => ({ ...prev, alertInterview: val }))
-                }
-              />
-            </div>
-          </div>
+          <NotificationsSettingsTab
+            draftPrefs={draftPrefs}
+            onChangePrefs={setDraftPrefs}
+          />
         )}
 
         {/* ONGLET 3 : APPARENCE */}

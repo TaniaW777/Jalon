@@ -17,9 +17,13 @@ import {
   needsFollowUp,
   formatDateFR,
 } from './utils/dates';
+import {
+  computeStatusCounts,
+  computeTypeCounts,
+  computeResponseRate,
+} from './utils/stats';
 import { useNotifications } from './hooks/useNotifications';
 import {
-  STATUS_ORDER,
   TYPE_ORDER,
   DEFAULT_PREFS,
 } from './data/constants';
@@ -54,23 +58,9 @@ export default function App() {
     setTimeout(() => setToast(''), 2600);
   };
 
-  const counts = useMemo(
-    () =>
-      STATUS_ORDER.reduce((acc, s) => {
-        acc[s] = apps.filter((a) => a.statut === s).length;
-        return acc;
-      }, {}),
-    [apps]
-  );
+  const counts = useMemo(() => computeStatusCounts(apps), [apps]);
 
-  const typeCounts = useMemo(
-    () =>
-      TYPE_ORDER.reduce((acc, t) => {
-        acc[t] = apps.filter((a) => (a.type || 'stage') === t).length;
-        return acc;
-      }, {}),
-    [apps]
-  );
+  const typeCounts = useMemo(() => computeTypeCounts(apps), [apps]);
 
   const followUps = useMemo(
     () => apps.filter((a) => needsFollowUp(a, prefs.followUpDays)),
@@ -186,9 +176,7 @@ export default function App() {
 
   if (!user) return <AuthPage onSuccess={setUser} />;
 
-  const responseRate = apps.length
-    ? Math.round(((apps.length - counts.envoyee) / apps.length) * 100)
-    : 0;
+  const responseRate = computeResponseRate(apps.length, counts.envoyee);
 
   return (
     <div className="min-h-screen bg-[#E9EBF0] p-3 sm:p-5 flex justify-center items-start">

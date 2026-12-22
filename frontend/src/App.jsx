@@ -4,7 +4,6 @@ import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
-import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -12,6 +11,7 @@ import { ApplicationsListPage } from './pages/ApplicationsListPage';
 import { KanbanPage } from './pages/KanbanPage';
 import { FollowUpsPage } from './pages/FollowUpsPage';
 import { StatsPage } from './pages/StatsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import {
   daysAgoISO,
   getDaysSince,

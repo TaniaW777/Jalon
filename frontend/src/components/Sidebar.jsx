@@ -124,14 +124,14 @@ export function Sidebar({
           Paramètres
         </button>
 
-        <div className="hidden md:flex items-center justify-between pt-1">
+        <div className="flex items-center justify-between pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1B1D4E] text-xs font-bold text-white">
               {(user.name[0] || 'J').toUpperCase()}
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#0F172A] truncate">{user.name}</p>
-              <p className="text-[11px] text-[#64748B] truncate max-w-[115px]">{user.email}</p>
+              <p className="text-[11px] text-[#64748B] truncate max-w-[160px] md:max-w-[115px]">{user.email}</p>
             </div>
           </div>
           <button

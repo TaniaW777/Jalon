@@ -3,12 +3,12 @@ import authHeroImg from './assets/auth-hero.png';
 import { JalonLogo } from './components/JalonLogo';
 import { FloatingInput } from './components/FloatingInput';
 import { GlowCard } from './components/GlowCard';
-import { CenteredModal } from './components/CenteredModal';
 import { StatusBadge } from './components/StatusBadge';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
+import { ApplicationDetailModal } from './components/ApplicationDetailModal';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import {
@@ -33,8 +33,6 @@ import {
   EyeOff,
   ExternalLink,
   X,
-  Edit3,
-  Trash2,
   Filter,
 } from 'lucide-react';
 
@@ -972,104 +970,18 @@ export default function App() {
       </div>
 
       {/* MODALE CENTRÉE DE DÉTAIL (CARNET DE ROUTE) */}
-      <CenteredModal
+      <ApplicationDetailModal
+        application={selected}
         open={Boolean(selected) && !modalOpen}
         onClose={() => setSelected(null)}
-        ariaLabel={selected ? `Carnet de route : ${selected.entreprise}` : 'Carnet de route'}
-      >
-        {selected && (
-          <div className="space-y-5">
-            <div className="pr-10">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A67F2]">
-                Carnet de route
-              </p>
-              <h2 className="text-2xl font-bold text-[#0F172A] mt-0.5">{selected.entreprise}</h2>
-              <p className="text-sm text-[#64748B]">{selected.poste}</p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {STATUS_ORDER.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => changeStatus(selected.id, s)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1 ${
-                    selected.statut === s
-                      ? 'bg-[#5A67F2] text-white shadow-[0_4px_14px_rgba(90,103,242,0.22)]'
-                      : 'bg-[#F8FAFC] text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-                  }`}
-                >
-                  {STATUS_CONFIG[s].label}
-                </button>
-              ))}
-            </div>
-
-            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]/70 p-4 space-y-2.5 text-xs">
-              <div className="flex justify-between items-center">
-                <span className="text-[#64748B]">Type de poste</span>
-                <span className="inline-flex items-center rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#334155]">
-                  {TYPE_CONFIG[selected.type || 'stage'].label}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#64748B]">Date d&apos;envoi</span>
-                <span className="font-semibold text-[#0F172A] tabular-nums">{formatDateFR(selected.date_envoi)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#64748B]">Temps écoulé</span>
-                <span className="font-semibold text-[#0F172A] tabular-nums">
-                  {getDaysSince(selected.date_envoi)} jour(s)
-                </span>
-              </div>
-              {selected.lien && (
-                <div className="flex justify-between items-center pt-1">
-                  <span className="text-[#64748B]">Lien de l&apos;offre</span>
-                  <a
-                    href={selected.lien}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-[#5A67F2] hover:underline"
-                  >
-                    Ouvrir <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              )}
-            </div>
-
-            <FloatingInput
-              id="detail-notes"
-              label="Notes"
-              multiline
-              value={selected.notes || ''}
-              onChange={(e) => {
-                const val = e.target.value;
-                setSelected({ ...selected, notes: val });
-                setApps((prev) =>
-                  prev.map((a) => (a.id === selected.id ? { ...a, notes: val } : a))
-                );
-              }}
-              placeholder="Ajoutez vos notes, contacts ou prochaines étapes…"
-            />
-
-            <div className="pt-4 border-t border-[#F1F5F9] flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => openEdit(selected)}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-semibold text-[#0F172A] shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1"
-              >
-                <Edit3 className="h-3.5 w-3.5" /> Modifier
-              </button>
-              <button
-                type="button"
-                onClick={() => removeApp(selected.id)}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#DC2626] py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(220,38,38,0.18)] transition hover:bg-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-1"
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Supprimer
-              </button>
-            </div>
-          </div>
-        )}
-      </CenteredModal>
+        onChangeStatus={changeStatus}
+        onChangeNotes={(id, val) => {
+          setSelected((prev) => (prev && prev.id === id ? { ...prev, notes: val } : prev));
+          setApps((prev) => prev.map((a) => (a.id === id ? { ...a, notes: val } : a)));
+        }}
+        onEdit={openEdit}
+        onDelete={removeApp}
+      />
 
       {/* MODALE CENTRÉE AJOUT / MODIFICATION */}
       <ApplicationFormModal

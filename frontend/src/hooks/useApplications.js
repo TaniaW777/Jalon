@@ -22,6 +22,7 @@ export function useApplications(userId, followUpDays, onNotify, onUnauthorized) 
 
   const notesTimerRef = useRef(null);
   const lastSavedNotesRef = useRef({ id: null, notes: '' });
+  const pendingNotesRef = useRef(null);
 
   const clearNotesTimer = useCallback(() => {
     if (notesTimerRef.current) {
@@ -88,8 +89,42 @@ export function useApplications(userId, followUpDays, onNotify, onUnauthorized) 
     };
   }, [userId, handleApiError, clearNotesTimer]);
 
+  const persistNotes = useCallback(
+    async (id, notes) => {
+      clearNotesTimer();
+      if (pendingNotesRef.current?.id === id) {
+        pendingNotesRef.current = null;
+      }
+      const normalized = notes ?? '';
+      if (
+        lastSavedNotesRef.current.id === id &&
+        lastSavedNotesRef.current.notes === normalized
+      ) {
+        return;
+      }
+
+      setNotesStatus({ state: 'saving', message: 'Enregistrement…' });
+      try {
+        const updated = await applicationsApi.update(id, { notes: normalized });
+        lastSavedNotesRef.current = { id, notes: updated.notes || '' };
+        setApps((prev) => prev.map((a) => (a.id === id ? updated : a)));
+        setSelected((prev) => (prev && prev.id === id ? { ...prev, notes: updated.notes || '' } : prev));
+        setNotesStatus({ state: 'saved', message: 'Enregistré' });
+      } catch (err) {
+        if (!handleApiError(err)) {
+          setNotesStatus({
+            state: 'error',
+            message: err?.message || "Erreur lors de l'enregistrement des notes.",
+          });
+        }
+      }
+    },
+    [clearNotesTimer, handleApiError]
+  );
+
   const resetApplications = useCallback(() => {
     clearNotesTimer();
+    pendingNotesRef.current = null;
     setApps([]);
     setSelected(null);
     setSearch('');
@@ -101,7 +136,12 @@ export function useApplications(userId, followUpDays, onNotify, onUnauthorized) 
 
   const selectApplication = useCallback(
     (app) => {
-      clearNotesTimer();
+      if (pendingNotesRef.current && pendingNotesRef.current.id !== app?.id) {
+        const { id: pendingId, notes: pendingNotes } = pendingNotesRef.current;
+        persistNotes(pendingId, pendingNotes);
+      } else {
+        clearNotesTimer();
+      }
       setSelected(app);
       setNotesStatus({ state: 'idle', message: '' });
       lastSavedNotesRef.current = {
@@ -109,7 +149,7 @@ export function useApplications(userId, followUpDays, onNotify, onUnauthorized) 
         notes: app ? app.notes || '' : '',
       };
     },
-    [clearNotesTimer]
+    [clearNotesTimer, persistNotes]
   );
 
   const counts = useMemo(() => computeStatusCounts(apps), [apps]);
@@ -191,38 +231,9 @@ export function useApplications(userId, followUpDays, onNotify, onUnauthorized) 
     }
   };
 
-  const persistNotes = useCallback(
-    async (id, notes) => {
-      clearNotesTimer();
-      const normalized = notes ?? '';
-      if (
-        lastSavedNotesRef.current.id === id &&
-        lastSavedNotesRef.current.notes === normalized
-      ) {
-        return;
-      }
-
-      setNotesStatus({ state: 'saving', message: 'Enregistrement…' });
-      try {
-        const updated = await applicationsApi.update(id, { notes: normalized });
-        lastSavedNotesRef.current = { id, notes: updated.notes || '' };
-        setApps((prev) => prev.map((a) => (a.id === id ? updated : a)));
-        setSelected((prev) => (prev && prev.id === id ? { ...prev, notes: updated.notes || '' } : prev));
-        setNotesStatus({ state: 'saved', message: 'Enregistré' });
-      } catch (err) {
-        if (!handleApiError(err)) {
-          setNotesStatus({
-            state: 'error',
-            message: err?.message || "Erreur lors de l'enregistrement des notes.",
-          });
-        }
-      }
-    },
-    [clearNotesTimer, handleApiError]
-  );
-
   const updateNotes = useCallback(
     (id, notes) => {
+      pendingNotesRef.current = { id, notes };
       setSelected((prev) => (prev && prev.id === id ? { ...prev, notes } : prev));
       setApps((prev) => prev.map((a) => (a.id === id ? { ...a, notes } : a)));
       setNotesStatus({ state: 'saving', message: 'Enregistrement…' });
@@ -245,6 +256,9 @@ export function useApplications(userId, followUpDays, onNotify, onUnauthorized) 
 
   const removeApp = async (id) => {
     clearNotesTimer();
+    if (pendingNotesRef.current?.id === id) {
+      pendingNotesRef.current = null;
+    }
     try {
       await applicationsApi.remove(id);
       setApps((prev) => prev.filter((a) => a.id !== id));

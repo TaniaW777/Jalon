@@ -158,3 +158,31 @@ export const applicationsApi = {
     });
   },
 };
+
+export const settingsApi = {
+  update({ name, email, prefs }) {
+    return request('/settings', {
+      method: 'PATCH',
+      body: { name, email, prefs },
+    });
+  },
+};
+
+export const notificationsApi = {
+  async listRead() {
+    const res = await request('/notifications/read');
+    return Array.isArray(res?.read_notification_ids) ? res.read_notification_ids : [];
+  },
+  async markRead(notificationKeys) {
+    const res = await request('/notifications/read', {
+      method: 'POST',
+      body: { notification_keys: notificationKeys },
+    });
+    return Array.isArray(res?.read_notification_ids) ? res.read_notification_ids : [];
+  },
+  resetRead() {
+    return request('/notifications/read', {
+      method: 'DELETE',
+    });
+  },
+};

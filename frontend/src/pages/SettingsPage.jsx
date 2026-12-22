@@ -29,6 +29,7 @@ export function SettingsPage({
   const [draftEmail, setDraftEmail] = useState(user.email);
   const [draftPrefs, setDraftPrefs] = useState(prefs);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const handleNameChange = (value) => {
     setDraftName(value);
@@ -50,14 +51,16 @@ export function SettingsPage({
     draftPrefs.cardGlow !== prefs.cardGlow;
 
   const handleCancel = () => {
+    if (saving) return;
     setDraftName(user.name);
     setDraftEmail(user.email);
     setDraftPrefs(prefs);
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     setError('');
     const trimmedName = draftName.trim();
     const trimmedEmail = draftEmail.trim();
@@ -73,12 +76,19 @@ export function SettingsPage({
       return;
     }
 
-    setDraftName(trimmedName);
-    setDraftEmail(trimmedEmail);
-    onSaveSettings({
-      user: { name: trimmedName, email: trimmedEmail },
-      prefs: draftPrefs,
-    });
+    setSaving(true);
+    try {
+      await onSaveSettings({
+        user: { name: trimmedName, email: trimmedEmail },
+        prefs: draftPrefs,
+      });
+      setDraftName(trimmedName);
+      setDraftEmail(trimmedEmail);
+    } catch (err) {
+      setError(err?.message || "Impossible d'enregistrer vos paramètres.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -173,16 +183,17 @@ export function SettingsPage({
               <button
                 type="button"
                 onClick={handleCancel}
-                disabled={!hasChanges}
+                disabled={!hasChanges || saving}
                 className="rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2"
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-[#5A67F2] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(90,103,242,0.32)] transition hover:bg-[#4F5CE6] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2"
+                disabled={saving}
+                className="rounded-xl bg-[#5A67F2] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(90,103,242,0.32)] transition hover:bg-[#4F5CE6] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2"
               >
-                Enregistrer
+                {saving ? 'Enregistrement…' : 'Enregistrer'}
               </button>
             </div>
           </div>

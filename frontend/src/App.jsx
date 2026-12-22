@@ -28,6 +28,8 @@ export default function App() {
   const {
     user,
     prefs,
+    readIds,
+    setReadIds,
     authLoading,
     login,
     register,
@@ -79,12 +81,11 @@ export default function App() {
 
   const {
     notifications,
-    readIds,
     unreadCount,
     markAsRead,
     markAllAsRead,
     resetReadNotifications,
-  } = useNotifications(apps, prefs, notify);
+  } = useNotifications(apps, prefs, readIds, setReadIds, notify, handleUnauthorized);
 
   const handleLogout = async () => {
     await logout();

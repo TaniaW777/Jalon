@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { DEFAULT_PREFS } from '../data/constants';
 import {
   authApi,
+  settingsApi,
   clearStoredToken,
   getStoredToken,
   setStoredToken,
@@ -10,6 +11,7 @@ import {
 export function useAuth(onNotify) {
   const [user, setUser] = useState(null);
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
+  const [readIds, setReadIds] = useState([]);
   const [authLoading, setAuthLoading] = useState(() => Boolean(getStoredToken()));
 
   const applyAuthenticatedUser = useCallback((userData) => {
@@ -18,8 +20,9 @@ export function useAuth(onNotify) {
       name: userData.name,
       email: userData.email,
     });
-    if (userData.prefs) {
-      setPrefs({ ...DEFAULT_PREFS, ...userData.prefs });
+    setPrefs(userData.prefs ? { ...DEFAULT_PREFS, ...userData.prefs } : DEFAULT_PREFS);
+    if (Array.isArray(userData.read_notification_ids)) {
+      setReadIds(userData.read_notification_ids);
     }
   }, []);
 
@@ -41,6 +44,7 @@ export function useAuth(onNotify) {
         if (cancelled) return;
         clearStoredToken();
         setUser(null);
+        setReadIds([]);
       })
       .finally(() => {
         if (!cancelled) setAuthLoading(false);
@@ -76,6 +80,7 @@ export function useAuth(onNotify) {
       clearStoredToken();
       setUser(null);
       setPrefs(DEFAULT_PREFS);
+      setReadIds([]);
     }
   }, []);
 
@@ -83,18 +88,35 @@ export function useAuth(onNotify) {
     clearStoredToken();
     setUser(null);
     setPrefs(DEFAULT_PREFS);
+    setReadIds([]);
     if (onNotify) onNotify('Votre session a expiré. Veuillez vous reconnecter.');
   }, [onNotify]);
 
-  const saveSettings = ({ user: nextUser, prefs: nextPrefs }) => {
-    setUser((prev) => (prev ? { ...prev, ...nextUser } : nextUser));
-    setPrefs(nextPrefs);
-    if (onNotify) onNotify('Paramètres enregistrés avec succès.');
+  const saveSettings = async ({ user: nextUser, prefs: nextPrefs }) => {
+    try {
+      const res = await settingsApi.update({
+        name: nextUser.name,
+        email: nextUser.email,
+        prefs: nextPrefs,
+      });
+      if (res?.user) {
+        applyAuthenticatedUser(res.user);
+      }
+      if (onNotify) onNotify('Paramètres enregistrés avec succès.');
+      return res?.user;
+    } catch (err) {
+      if (err?.status === 401) {
+        handleUnauthorized();
+      }
+      throw err;
+    }
   };
 
   return {
     user,
     prefs,
+    readIds,
+    setReadIds,
     authLoading,
     login,
     register,

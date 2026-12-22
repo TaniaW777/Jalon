@@ -14,7 +14,7 @@ export function SuccessRateCard({ counts, responseRate }) {
     <GlowCard className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-6 shadow-sm flex flex-col justify-between">
       <div>
         <h2 className="text-sm font-bold text-[#0F172A]">Objectif & Succès</h2>
-        <p className="text-xs text-[#64748B]">Taux de réponse actuel</p>
+        <p className="text-xs text-[#64748B]">Envois ayant reçu une réponse</p>
       </div>
       <div className="flex items-center justify-between gap-4 my-2">
         <ul className="space-y-1.5 text-xs text-[#475569]">
@@ -36,7 +36,7 @@ export function SuccessRateCard({ counts, responseRate }) {
             viewBox="0 0 96 96"
             className="h-24 w-24 -rotate-90"
             role="img"
-            aria-label={`Taux de réponse : ${safeRate}%`}
+            aria-label={`Envois ayant reçu une réponse : ${safeRate}%`}
           >
             <circle
               cx="48"
@@ -61,7 +61,6 @@ export function SuccessRateCard({ counts, responseRate }) {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <p className="text-lg font-bold text-[#0F172A] tabular-nums">{safeRate}%</p>
-            <p className="text-[9px] text-[#64748B]">Réponses</p>
           </div>
         </div>
       </div>

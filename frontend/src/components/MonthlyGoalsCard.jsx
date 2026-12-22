@@ -26,7 +26,7 @@ export function MonthlyGoalsCard({ apps, counts, followUpsCount }) {
         },
         {
           done: monthlyResponses > 0,
-          text: `${monthlyResponses} réponse${monthlyResponses > 1 ? 's' : ''} reçue${monthlyResponses > 1 ? 's' : ''} ce mois-ci`,
+          text: `${monthlyResponses} envoi${monthlyResponses > 1 ? 's' : ''} de ce mois avec réponse`,
         },
         {
           done: interviewsCount > 0,

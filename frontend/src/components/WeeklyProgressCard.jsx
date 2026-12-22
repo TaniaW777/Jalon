@@ -72,7 +72,7 @@ export function WeeklyProgressCard({ apps }) {
         <p className="text-xs text-[#64748B]">
           {totalSent === 0
             ? 'Aucune candidature sur les 7 derniers jours'
-            : `${totalSent} envoyée${totalSent > 1 ? 's' : ''} · ${totalResponses} réponse${totalResponses > 1 ? 's' : ''} (7 j)`}
+            : `${totalSent} envoi${totalSent > 1 ? 's' : ''} · ${totalResponses} avec réponse (7 j)`}
         </p>
       </div>
 

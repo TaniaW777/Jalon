@@ -1,48 +1,27 @@
 # Jalon — Back-end API Laravel
 
-API REST JSON de **Jalon**, développée avec **Laravel**, **Laravel Sanctum** et **MySQL**.
+API REST JSON de **Jalon**, développée avec **Laravel 13**, **Laravel Sanctum** et **MySQL 8**.
 
 ## Architecture
 
 - **Modèles Eloquent** (`app/Models/`) :
   - `User` : utilisateur authentifié (`HasApiTokens`), relations `applications()`, `preference()`, `readNotificationEntries()`.
-  - `Application` : candidature (`entreprise`, `poste`, `type`, `lien`, `date_envoi`, `statut`, `notes`, `user_id`).
+  - `Application` : candidature (`entreprise`, `poste`, `type`, `lien`, `date_envoi`, `statut`, `notes`, `user_id`) avec scopes Eloquent `forStatus`, `forType` et `search` (échappement des jokers SQL `%` et `_`).
   - `UserPreference` : préférences utilisateur (`follow_up_days`, `alert_follow_up`, `alert_interview`, `density`, `card_glow`).
   - `ReadNotification` : clés de notifications marquées comme lues par utilisateur (`user_id`, `notification_key`, `read_at`).
-- **Validation** (`app/Http/Requests/`) : Form Requests dédiés avec messages d'erreur en français (dont mot de passe de 8 caractères minimum à l'inscription).
-- **Sérialisation** (`app/Http/Resources/`) : `UserResource` et `ApplicationResource` pour des réponses JSON homogènes.
-- **Autorisation** (`app/Policies/ApplicationPolicy.php`) : interdit toute lecture, modification ou suppression d'une candidature appartenant à un autre utilisateur (`403 Forbidden`).
-- **Sécurité** : authentification par jeton Bearer (`auth:sanctum`), limitation des tentatives de connexion (`throttle:login` — 5 essais / minute), CORS configuré via `config/cors.php` et `FRONTEND_URL`.
+- **Validation** (`app/Http/Requests/`) : Form Requests dédiés avec messages en français (`Password::min(8)` à l'inscription, URL `http`/`https`, date d'envoi ≤ aujourd'hui).
+- **Sérialisation** (`app/Http/Resources/`) : `UserResource` et `ApplicationResource`.
+- **Autorisation** (`app/Policies/ApplicationPolicy.php`) : bloque toute lecture, modification ou suppression d'une candidature d'autrui (`403 FORBIDDEN`), y compris avant validation sur `PATCH`.
+- **Gestion d'erreurs cohérente** (`bootstrap/app.php`) : réponses JSON françaises normalisées avec champ `code` (`UNAUTHENTICATED`, `INVALID_CREDENTIALS`, `FORBIDDEN`, `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `VALIDATION_ERROR`, `TOO_MANY_REQUESTS`).
 
-## Endpoints API (`/api`)
+## Sécurité
 
-### Authentification
+- **Expiration Sanctum** : jetons valides `10080` minutes (7 jours) par défaut via `SANCTUM_EXPIRATION`, préfixés par `SANCTUM_TOKEN_PREFIX=jalon_`, avec purge quotidienne planifiée dans `routes/console.php`.
+- **Rate limiting** (`AppServiceProvider`) : `throttle:login` (5/min), `throttle:register` (5/min), `throttle:api` (60/min).
+- **En-têtes HTTP** (`SecurityHeadersMiddleware`) : `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cache-Control: no-store, private`.
+- **CORS** (`config/cors.php`) : origines, méthodes et en-têtes explicitement listés.
 
-| Méthode | Route | Protection | Description |
-| --- | --- | --- | --- |
-| `POST` | `/api/auth/register` | Public | Inscription (mot de passe ≥ 8 caractères), retourne `user` + `token` (`201`) |
-| `POST` | `/api/auth/login` | `throttle:login` | Connexion, retourne `user` + `token` (`200`) ou `401` |
-| `GET` | `/api/auth/me` | `auth:sanctum` | Retourne l'utilisateur connecté, ses `prefs` et `read_notification_ids` (`200`) |
-| `POST` | `/api/auth/logout` | `auth:sanctum` | Révoque le jeton courant (`204`) |
-
-### Candidatures
-
-| Méthode | Route | Protection | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/applications` | `auth:sanctum` | Liste les candidatures de l'utilisateur (filtres optionnels : `statut`, `type`, `search`) |
-| `POST` | `/api/applications` | `auth:sanctum` | Crée une candidature (`201`) |
-| `GET` | `/api/applications/{application}` | `auth:sanctum` + Policy | Affiche une candidature (`200` ou `403`) |
-| `PATCH` | `/api/applications/{application}` | `auth:sanctum` + Policy | Met à jour partiellement ou totalement une candidature (statut, notes, champs…) (`200` ou `403`) |
-| `DELETE` | `/api/applications/{application}` | `auth:sanctum` + Policy | Supprime une candidature (`204` ou `403`) |
-
-### Préférences et notifications lues
-
-| Méthode | Route | Protection | Description |
-| --- | --- | --- | --- |
-| `PATCH` | `/api/settings` | `auth:sanctum` | Met à jour le profil (`name`, `email`) et les préférences (`prefs`) |
-| `GET` | `/api/notifications/read` | `auth:sanctum` | Liste les clés de notifications marquées comme lues |
-| `POST` | `/api/notifications/read` | `auth:sanctum` | Marque une ou plusieurs notifications comme lues (`notification_keys`) |
-| `DELETE` | `/api/notifications/read` | `auth:sanctum` | Réinitialise toutes les notifications lues de l'utilisateur (`204`) |
+Pour la liste complète des routes et exemples JSON, voir [docs/API.md](../docs/API.md).
 
 ## Installation locale
 
@@ -53,29 +32,31 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configurer MySQL dans `backend/.env` (fichier ignoré par Git) :
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=jalon
-DB_USERNAME=jalon
-DB_PASSWORD=<votre_mot_de_passe>
-FRONTEND_URL=http://localhost:5173
-```
-
-Exécuter les migrations, les seeders et lancer le serveur :
+Configurez vos identifiants MySQL locaux dans `backend/.env` (fichier ignoré par Git), puis :
 
 ```bash
 php artisan migrate --seed
 php artisan serve --port=8000
 ```
 
-## Tests Feature
+Seeders disponibles :
+- `DatabaseSeeder` : compte de démonstration local (`tania@jalon.fr` / `password123`) et 6 candidatures fictives (idempotent).
+- `CaptureSeeder` : jeu de données fictives reproductible (`camille.demo@jalon.example`) destiné aux captures et tests E2E sur `jalon_testing` sans toucher à `jalon`.
 
-`phpunit.xml` cible automatiquement la base MySQL `jalon_testing` en utilisant les identifiants locaux définis dans `.env` (aucun secret dans Git).
+## Qualité et tests
+
+`phpunit.xml` cible la base MySQL `jalon_testing` en réutilisant les identifiants locaux de `.env` (aucun secret dans Git).
 
 ```bash
-php artisan test
+# Vérifier le formatage (Laravel Pint)
+composer lint
+
+# Appliquer le formatage
+composer format
+
+# Lancer les 43 tests PHPUnit (Feature + Unit)
+composer test
+
+# Vérification complète (Pint + tests)
+composer check
 ```

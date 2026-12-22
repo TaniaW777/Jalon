@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Toast } from './components/Toast';
@@ -12,30 +12,15 @@ import { FollowUpsPage } from './pages/FollowUpsPage';
 import { StatsPage } from './pages/StatsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { SettingsPage } from './pages/SettingsPage';
-import {
-  daysAgoISO,
-  needsFollowUp,
-  formatDateFR,
-} from './utils/dates';
-import {
-  computeStatusCounts,
-  computeTypeCounts,
-  computeResponseRate,
-} from './utils/stats';
+import { daysAgoISO, formatDateFR } from './utils/dates';
 import { useAuth } from './hooks/useAuth';
+import { useApplications } from './hooks/useApplications';
 import { useNotifications } from './hooks/useNotifications';
-import { TYPE_ORDER } from './data/constants';
-import { INITIAL_APPLICATIONS } from './data/mockData';
 
 // --- APPLICATION PRINCIPALE ---
 export default function App() {
-  const [apps, setApps] = useState(INITIAL_APPLICATIONS);
   const [page, setPage] = useState('dashboard'); // dashboard | list | kanban | followups | stats | notifications | settings
   const [settingsTab, setSettingsTab] = useState('profile'); // profile | notifications | appearance | account
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState('all'); // all | stage | alternance | emploi
-  const [selected, setSelected] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [toast, setToast] = useState('');
@@ -56,14 +41,27 @@ export default function App() {
 
   const { user, prefs, login, logout, saveSettings } = useAuth(notify);
 
-  const counts = useMemo(() => computeStatusCounts(apps), [apps]);
-
-  const typeCounts = useMemo(() => computeTypeCounts(apps), [apps]);
-
-  const followUps = useMemo(
-    () => apps.filter((a) => needsFollowUp(a, prefs.followUpDays)),
-    [apps, prefs.followUpDays]
-  );
+  const {
+    apps,
+    selected,
+    setSelected,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    typeFilter,
+    setTypeFilter,
+    toggleTypeFilter,
+    counts,
+    typeCounts,
+    followUps,
+    filteredApps,
+    responseRate,
+    saveApplication,
+    changeStatus,
+    updateNotes,
+    removeApp,
+  } = useApplications(prefs.followUpDays, notify);
 
   const {
     notifications,
@@ -80,25 +78,9 @@ export default function App() {
   };
 
   const handleTypeSelect = (typeKey) => {
-    setTypeFilter((prev) => (prev === typeKey ? 'all' : typeKey));
+    toggleTypeFilter(typeKey);
     setPage('list');
   };
-
-  const filteredApps = useMemo(() => {
-    return apps
-      .filter((a) => {
-        if (statusFilter !== 'all' && a.statut !== statusFilter) return false;
-        if (typeFilter !== 'all' && (a.type || 'stage') !== typeFilter) return false;
-        if (!search.trim()) return true;
-        const q = search.toLowerCase();
-        return (
-          a.entreprise.toLowerCase().includes(q) ||
-          a.poste.toLowerCase().includes(q) ||
-          (a.notes || '').toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => (b.date_envoi || '').localeCompare(a.date_envoi || ''));
-  }, [apps, search, statusFilter, typeFilter]);
 
   const openCreate = () => {
     setEditing(null);
@@ -131,44 +113,11 @@ export default function App() {
   const handleSave = (e) => {
     e.preventDefault();
     if (!form.entreprise.trim() || !form.poste.trim() || !form.date_envoi) return;
-    const payload = {
-      ...form,
-      type: TYPE_ORDER.includes(form.type) ? form.type : 'stage',
-    };
-    if (editing) {
-      const updated = { ...editing, ...payload };
-      setApps((prev) => prev.map((a) => (a.id === editing.id ? updated : a)));
-      setSelected(updated);
-      notify('Expédition mise à jour.');
-    } else {
-      const created = { ...payload, id: String(Date.now()) };
-      setApps((prev) => [created, ...prev]);
-      notify('Nouvelle expédition ajoutée !');
-    }
+    saveApplication(form, editing);
     setModalOpen(false);
   };
 
-  const changeStatus = (id, statut) => {
-    setApps((prev) =>
-      prev.map((a) => {
-        if (a.id !== id) return a;
-        const next = { ...a, statut };
-        if (selected?.id === id) setSelected(next);
-        return next;
-      })
-    );
-    if (statut === 'acceptee') notify('Sommet atteint ! Félicitations !');
-  };
-
-  const removeApp = (id) => {
-    setApps((prev) => prev.filter((a) => a.id !== id));
-    if (selected?.id === id) setSelected(null);
-    notify('Candidature supprimée.');
-  };
-
   if (!user) return <AuthPage onSuccess={login} />;
-
-  const responseRate = computeResponseRate(apps.length, counts.envoyee);
 
   return (
     <div className="min-h-screen bg-[#E9EBF0] p-3 sm:p-5 flex justify-center items-start">
@@ -305,10 +254,7 @@ export default function App() {
         open={Boolean(selected) && !modalOpen}
         onClose={() => setSelected(null)}
         onChangeStatus={changeStatus}
-        onChangeNotes={(id, val) => {
-          setSelected((prev) => (prev && prev.id === id ? { ...prev, notes: val } : prev));
-          setApps((prev) => prev.map((a) => (a.id === id ? { ...a, notes: val } : a)));
-        }}
+        onChangeNotes={updateNotes}
         onEdit={openEdit}
         onDelete={removeApp}
       />

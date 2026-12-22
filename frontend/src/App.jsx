@@ -6,11 +6,11 @@ import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
-import { KanbanColumn } from './components/KanbanColumn';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
 import { ApplicationsListPage } from './pages/ApplicationsListPage';
+import { KanbanPage } from './pages/KanbanPage';
 import {
   daysAgoISO,
   getDaysSince,
@@ -40,7 +40,6 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [dragId, setDragId] = useState(null);
   const [toast, setToast] = useState('');
   const [form, setForm] = useState(() => ({
     entreprise: '',
@@ -495,24 +494,12 @@ export default function App() {
 
           {/* PAGE 3 : COLONNES (KANBAN) */}
           {page === 'kanban' && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {STATUS_ORDER.map((status) => (
-                <KanbanColumn
-                  key={status}
-                  status={status}
-                  applications={apps.filter((a) => a.statut === status)}
-                  followUpDays={prefs.followUpDays}
-                  onDragStartApp={setDragId}
-                  onDropStatus={(targetStatus) => {
-                    if (dragId) {
-                      changeStatus(dragId, targetStatus);
-                      setDragId(null);
-                    }
-                  }}
-                  onSelectApp={setSelected}
-                />
-              ))}
-            </div>
+            <KanbanPage
+              apps={apps}
+              followUpDays={prefs.followUpDays}
+              onChangeStatus={changeStatus}
+              onSelectApp={setSelected}
+            />
           )}
 
           {/* PAGE 4 : RELANCES À FAIRE */}

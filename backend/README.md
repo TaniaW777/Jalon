@@ -1,58 +1,81 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Jalon — Back-end API Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST JSON de **Jalon**, développée avec **Laravel**, **Laravel Sanctum** et **MySQL**.
 
-## About Laravel
+## Architecture
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Modèles Eloquent** (`app/Models/`) :
+  - `User` : utilisateur authentifié (`HasApiTokens`), relations `applications()`, `preference()`, `readNotificationEntries()`.
+  - `Application` : candidature (`entreprise`, `poste`, `type`, `lien`, `date_envoi`, `statut`, `notes`, `user_id`).
+  - `UserPreference` : préférences utilisateur (`follow_up_days`, `alert_follow_up`, `alert_interview`, `density`, `card_glow`).
+  - `ReadNotification` : clés de notifications marquées comme lues par utilisateur (`user_id`, `notification_key`, `read_at`).
+- **Validation** (`app/Http/Requests/`) : Form Requests dédiés avec messages d'erreur en français (dont mot de passe de 8 caractères minimum à l'inscription).
+- **Sérialisation** (`app/Http/Resources/`) : `UserResource` et `ApplicationResource` pour des réponses JSON homogènes.
+- **Autorisation** (`app/Policies/ApplicationPolicy.php`) : interdit toute lecture, modification ou suppression d'une candidature appartenant à un autre utilisateur (`403 Forbidden`).
+- **Sécurité** : authentification par jeton Bearer (`auth:sanctum`), limitation des tentatives de connexion (`throttle:login` — 5 essais / minute), CORS configuré via `config/cors.php` et `FRONTEND_URL`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Endpoints API (`/api`)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Authentification
 
-## Learning Laravel
+| Méthode | Route | Protection | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Public | Inscription (mot de passe ≥ 8 caractères), retourne `user` + `token` (`201`) |
+| `POST` | `/api/auth/login` | `throttle:login` | Connexion, retourne `user` + `token` (`200`) ou `401` |
+| `GET` | `/api/auth/me` | `auth:sanctum` | Retourne l'utilisateur connecté, ses `prefs` et `read_notification_ids` (`200`) |
+| `POST` | `/api/auth/logout` | `auth:sanctum` | Révoque le jeton courant (`204`) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Candidatures
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Méthode | Route | Protection | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/applications` | `auth:sanctum` | Liste les candidatures de l'utilisateur (filtres optionnels : `statut`, `type`, `search`) |
+| `POST` | `/api/applications` | `auth:sanctum` | Crée une candidature (`201`) |
+| `GET` | `/api/applications/{application}` | `auth:sanctum` + Policy | Affiche une candidature (`200` ou `403`) |
+| `PATCH` | `/api/applications/{application}` | `auth:sanctum` + Policy | Met à jour partiellement ou totalement une candidature (statut, notes, champs…) (`200` ou `403`) |
+| `DELETE` | `/api/applications/{application}` | `auth:sanctum` + Policy | Supprime une candidature (`204` ou `403`) |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Préférences et notifications lues
 
-## Agentic Development
+| Méthode | Route | Protection | Description |
+| --- | --- | --- | --- |
+| `PATCH` | `/api/settings` | `auth:sanctum` | Met à jour le profil (`name`, `email`) et les préférences (`prefs`) |
+| `GET` | `/api/notifications/read` | `auth:sanctum` | Liste les clés de notifications marquées comme lues |
+| `POST` | `/api/notifications/read` | `auth:sanctum` | Marque une ou plusieurs notifications comme lues (`notification_keys`) |
+| `DELETE` | `/api/notifications/read` | `auth:sanctum` | Réinitialise toutes les notifications lues de l'utilisateur (`204`) |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation locale
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Configurer MySQL dans `backend/.env` (fichier ignoré par Git) :
 
-## Contributing
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=jalon
+DB_USERNAME=jalon
+DB_PASSWORD=<votre_mot_de_passe>
+FRONTEND_URL=http://localhost:5173
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Exécuter les migrations, les seeders et lancer le serveur :
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+php artisan serve --port=8000
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Tests Feature
 
-## Security Vulnerabilities
+`phpunit.xml` cible automatiquement la base MySQL `jalon_testing` en utilisant les identifiants locaux définis dans `.env` (aucun secret dans Git).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan test
+```

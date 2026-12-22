@@ -1,0 +1,44 @@
+name: Security & Secrets Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  audit:
+    name: Secrets & Dependencies Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify no .env file is committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env(\.local|\.testing|\.production)?$'; then
+            echo "Un fichier .env ne doit jamais être versionné dans Git."
+            exit 1
+          fi
+          echo "OK : aucun fichier .env versionné."
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Audit Composer dependencies
+        working-directory: backend
+        run: composer audit --locked --no-interaction
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Audit npm dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high

@@ -251,7 +251,7 @@ export default function App() {
               {/* PAGE 7 : PARAMÈTRES */}
               {page === 'settings' && (
                 <SettingsPage
-                  key={`${user.name}:${user.email}`}
+                  key={`${user.name}:${user.email}:${prefs.followUpDays}:${prefs.alertFollowUp}:${prefs.alertInterview}:${prefs.density}:${prefs.cardGlow}`}
                   activeTab={settingsTab}
                   onTabChange={setSettingsTab}
                   user={user}

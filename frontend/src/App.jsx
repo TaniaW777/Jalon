@@ -195,6 +195,7 @@ export default function App() {
           {/* PAGE 7 : PARAMÈTRES */}
           {page === 'settings' && (
             <SettingsPage
+              key={`${user.name}:${user.email}`}
               activeTab={settingsTab}
               onTabChange={setSettingsTab}
               user={user}

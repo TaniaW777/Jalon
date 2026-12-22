@@ -12,6 +12,8 @@ const SETTINGS_TABS = [
   { id: 'account', label: 'Compte', icon: Shield },
 ];
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function SettingsPage({
   activeTab,
   onTabChange,
@@ -27,6 +29,16 @@ export function SettingsPage({
   const [draftEmail, setDraftEmail] = useState(user.email);
   const [draftPrefs, setDraftPrefs] = useState(prefs);
   const [error, setError] = useState('');
+
+  const handleNameChange = (value) => {
+    setDraftName(value);
+    if (error) setError('');
+  };
+
+  const handleEmailChange = (value) => {
+    setDraftEmail(value);
+    if (error) setError('');
+  };
 
   const hasChanges =
     draftName.trim() !== user.name ||
@@ -47,18 +59,24 @@ export function SettingsPage({
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
-    if (!draftName.trim()) {
+    const trimmedName = draftName.trim();
+    const trimmedEmail = draftEmail.trim();
+
+    if (!trimmedName) {
       setError('Veuillez renseigner votre nom complet.');
       onTabChange('profile');
       return;
     }
-    if (!draftEmail.trim() || !draftEmail.includes('@')) {
+    if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
       setError('Veuillez renseigner une adresse email valide.');
       onTabChange('profile');
       return;
     }
+
+    setDraftName(trimmedName);
+    setDraftEmail(trimmedEmail);
     onSaveSettings({
-      user: { name: draftName.trim(), email: draftEmail.trim() },
+      user: { name: trimmedName, email: trimmedEmail },
       prefs: draftPrefs,
     });
   };
@@ -95,10 +113,14 @@ export function SettingsPage({
       {/* Colonne droite : contenu de l'onglet actif */}
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-5 sm:p-7 shadow-[0_10px_30px_-15px_rgba(15,23,42,0.08)] space-y-6"
       >
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+          >
             {error}
           </div>
         )}
@@ -109,8 +131,8 @@ export function SettingsPage({
             user={user}
             draftName={draftName}
             draftEmail={draftEmail}
-            onChangeName={setDraftName}
-            onChangeEmail={setDraftEmail}
+            onChangeName={handleNameChange}
+            onChangeEmail={handleEmailChange}
           />
         )}
 

@@ -91,4 +91,39 @@ describe('services/api', () => {
       expect(err.message).toContain('Impossible de contacter le serveur');
     }
   });
+
+  it('reports offline state immediately without calling fetch and maps AbortError to 408 timeout', async () => {
+    const originalOnLine = Object.getOwnPropertyDescriptor(window.navigator, 'onLine');
+    Object.defineProperty(window.navigator, 'onLine', {
+      configurable: true,
+      get: () => false,
+    });
+
+    const mockFetch = vi.fn();
+    vi.stubGlobal('fetch', mockFetch);
+
+    await expect(applicationsApi.list()).rejects.toMatchObject({
+      status: 0,
+      message: 'Vous semblez hors ligne. Vérifiez votre connexion internet.',
+    });
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    if (originalOnLine) {
+      Object.defineProperty(window.navigator, 'onLine', originalOnLine);
+    } else {
+      Object.defineProperty(window.navigator, 'onLine', {
+        configurable: true,
+        get: () => true,
+      });
+    }
+
+    const abortErr = new Error('The operation was aborted');
+    abortErr.name = 'AbortError';
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(abortErr));
+
+    await expect(applicationsApi.list()).rejects.toMatchObject({
+      status: 408,
+      message: 'Le serveur met trop de temps à répondre. Veuillez réessayer.',
+    });
+  });
 });

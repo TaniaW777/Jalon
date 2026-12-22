@@ -14,10 +14,10 @@ import { StatsPage } from './pages/StatsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import {
   daysAgoISO,
-  getDaysSince,
   needsFollowUp,
   formatDateFR,
 } from './utils/dates';
+import { deriveNotifications } from './utils/notifications';
 import {
   STATUS_ORDER,
   TYPE_ORDER,
@@ -78,59 +78,10 @@ export default function App() {
     [apps, prefs.followUpDays]
   );
 
-  const notifications = useMemo(() => {
-    const items = [];
-    apps.forEach((app) => {
-      const days = getDaysSince(app.date_envoi);
-      if (prefs.alertFollowUp && needsFollowUp(app, prefs.followUpDays)) {
-        items.push({
-          id: `followup-${app.id}`,
-          type: 'followup',
-          group: 'today',
-          priority: 0,
-          days,
-          app,
-          title: `Relance recommandée : ${app.entreprise}`,
-          badge: `${days} j`,
-          description: `Candidature envoyée il y a ${days} jours sans réponse. Pensez à effectuer une relance.`,
-        });
-      } else if (prefs.alertInterview && app.statut === 'entretien') {
-        items.push({
-          id: `interview-${app.id}`,
-          type: 'interview',
-          group: days === 0 ? 'today' : 'week',
-          priority: 1,
-          days,
-          app,
-          title: `Entretien prévu : ${app.entreprise}`,
-          badge: 'Entretien',
-          description:
-            app.notes ||
-            'Préparez vos questions et passez en revue la fiche de poste avant votre échange.',
-        });
-      } else if (app.statut === 'acceptee') {
-        items.push({
-          id: `accepted-${app.id}`,
-          type: 'accepted',
-          group: days === 0 ? 'today' : 'week',
-          priority: 2,
-          days,
-          app,
-          title: `Offre acceptée : ${app.entreprise}`,
-          badge: 'Sommet atteint',
-          description:
-            app.notes ||
-            'Votre candidature a abouti positivement. Consultez les détails dans votre carnet de route.',
-        });
-      }
-    });
-
-    return items.sort((a, b) => {
-      if (a.priority !== b.priority) return a.priority - b.priority;
-      if (a.type === 'followup') return b.days - a.days;
-      return (b.app.date_envoi || '').localeCompare(a.app.date_envoi || '');
-    });
-  }, [apps, prefs.followUpDays, prefs.alertFollowUp, prefs.alertInterview]);
+  const notifications = useMemo(
+    () => deriveNotifications(apps, prefs),
+    [apps, prefs]
+  );
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !readIds.includes(n.id)).length,

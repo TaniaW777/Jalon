@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ExternalLink, Edit3, Trash2 } from 'lucide-react';
 import { CenteredModal } from './CenteredModal';
 import { FloatingInput } from './FloatingInput';
@@ -20,11 +20,27 @@ export function ApplicationDetailModal({
   onEdit,
   onDelete,
 }) {
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
   const handleClose = () => {
+    if (deleting) return;
     if (application && onBlurNotes) {
       onBlurNotes(application.id, application.notes || '');
     }
+    setConfirmingDelete(false);
     onClose();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!application || deleting) return;
+    setDeleting(true);
+    try {
+      await onDelete(application.id);
+      setConfirmingDelete(false);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -52,6 +68,7 @@ export function ApplicationDetailModal({
               <button
                 key={s}
                 type="button"
+                aria-pressed={application.statut === s}
                 onClick={() => onChangeStatus(application.id, s)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1 ${
                   application.statut === s
@@ -92,7 +109,7 @@ export function ApplicationDetailModal({
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 font-semibold text-[#5A67F2] hover:underline"
                 >
-                  Ouvrir <ExternalLink className="h-3.5 w-3.5" />
+                  Ouvrir <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             )}
@@ -124,21 +141,52 @@ export function ApplicationDetailModal({
             )}
           </div>
 
-          <div className="pt-4 border-t border-[#F1F5F9] flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => onEdit(application)}
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-semibold text-[#0F172A] shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1"
-            >
-              <Edit3 className="h-3.5 w-3.5" /> Modifier
-            </button>
-            <button
-              type="button"
-              onClick={() => onDelete(application.id)}
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#DC2626] py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(220,38,38,0.18)] transition hover:bg-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-1"
-            >
-              <Trash2 className="h-3.5 w-3.5" /> Supprimer
-            </button>
+          <div className="pt-4 border-t border-[#F1F5F9]">
+            {confirmingDelete ? (
+              <div className="rounded-xl border border-red-200 bg-red-50/70 p-3 space-y-2.5">
+                <p className="text-xs font-medium text-red-800">
+                  Supprimer définitivement la candidature chez {application.entreprise} ?
+                </p>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => setConfirmingDelete(false)}
+                    className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-60"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={handleConfirmDelete}
+                    className="rounded-lg bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-65"
+                  >
+                    {deleting ? 'Suppression…' : 'Confirmer la suppression'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmingDelete(false);
+                    onEdit(application);
+                  }}
+                  className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-semibold text-[#0F172A] shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1"
+                >
+                  <Edit3 className="h-3.5 w-3.5" aria-hidden="true" /> Modifier
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(true)}
+                  className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#DC2626] py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(220,38,38,0.18)] transition hover:bg-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-1"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Supprimer
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
-import {
-  User,
-  Bell,
-  Palette,
-  Shield,
-  LogOut,
-  RotateCcw,
-  Check,
-} from 'lucide-react';
-import { ToggleSwitch } from '../components/ToggleSwitch';
+import { User, Bell, Palette, Shield } from 'lucide-react';
 import { ProfileSettingsTab } from '../components/ProfileSettingsTab';
 import { NotificationsSettingsTab } from '../components/NotificationsSettingsTab';
+import { AppearanceSettingsTab } from '../components/AppearanceSettingsTab';
+import { AccountSettingsTab } from '../components/AccountSettingsTab';
 
 const SETTINGS_TABS = [
   { id: 'profile', label: 'Profil', icon: User },
@@ -131,116 +124,19 @@ export function SettingsPage({
 
         {/* ONGLET 3 : APPARENCE */}
         {activeTab === 'appearance' && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-lg font-bold text-[#0F172A]">Apparence</h2>
-              <p className="mt-0.5 text-xs text-[#64748B]">
-                Ajustez le confort visuel de votre espace Jalon.
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-[#1E293B]">Densité d&apos;affichage</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {[
-                  {
-                    id: 'comfortable',
-                    title: 'Confortable',
-                    desc: 'Espacement aéré recommandé pour le suivi quotidien.',
-                  },
-                  {
-                    id: 'compact',
-                    title: 'Compacte',
-                    desc: 'Affiche davantage d’informations à l’écran.',
-                  },
-                ].map((opt) => {
-                  const selected = draftPrefs.density === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() =>
-                        setDraftPrefs((prev) => ({ ...prev, density: opt.id }))
-                      }
-                      className={`rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2 ${
-                        selected
-                          ? 'border-[#5A67F2] bg-[#F8FAFF] shadow-[0_4px_14px_rgba(90,103,242,0.12)]'
-                          : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-[#0F172A]">{opt.title}</span>
-                        {selected && (
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#5A67F2] text-white">
-                            <Check className="h-3 w-3" />
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-[#64748B]">{opt.desc}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <ToggleSwitch
-              id="toggle-card-glow"
-              label="Halo interactif sur les cartes"
-              description="Active l’effet lumineux discret qui suit le curseur sur les cartes du tableau de bord."
-              checked={draftPrefs.cardGlow}
-              onChange={(val) => setDraftPrefs((prev) => ({ ...prev, cardGlow: val }))}
-            />
-          </div>
+          <AppearanceSettingsTab draftPrefs={draftPrefs} onChangePrefs={setDraftPrefs} />
         )}
 
         {/* ONGLET 4 : COMPTE */}
         {activeTab === 'account' && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-lg font-bold text-[#0F172A]">Compte</h2>
-              <p className="mt-0.5 text-xs text-[#64748B]">
-                Informations de session et gestion rapide de votre espace personnel.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">Identifiant connecté</span>
-                <span className="font-semibold text-[#0F172A]">{user.email}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">Candidatures suivies</span>
-                <span className="font-semibold text-[#0F172A] tabular-nums">{appsCount}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">Délai de relance actif</span>
-                <span className="font-semibold text-[#0F172A] tabular-nums">
-                  {prefs.followUpDays} jours
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onResetReadNotifications}
-                disabled={readCount === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#334155] transition hover:border-[#5A67F2] hover:text-[#5A67F2] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A67F2] focus-visible:ring-offset-2"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Réinitialiser les notifications lues
-              </button>
-
-              <button
-                type="button"
-                onClick={onLogout}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FEE2E2] px-4 py-2.5 text-xs font-semibold text-[#B91C1C] transition hover:bg-[#FECACA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Se déconnecter
-              </button>
-            </div>
-          </div>
+          <AccountSettingsTab
+            user={user}
+            appsCount={appsCount}
+            followUpDays={prefs.followUpDays}
+            readCount={readCount}
+            onResetReadNotifications={onResetReadNotifications}
+            onLogout={onLogout}
+          />
         )}
 
         {/* Actions en bas de carte (affichées pour les onglets éditables) */}

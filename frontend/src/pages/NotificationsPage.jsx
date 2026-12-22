@@ -4,8 +4,8 @@ import {
   Clock,
   CalendarClock,
   CheckCircle2,
-  Settings,
 } from 'lucide-react';
+import { NotificationTabs } from '../components/NotificationTabs';
 
 const TYPE_ICONS = {
   followup: Clock,
@@ -99,49 +99,12 @@ export function NotificationsPage({
   return (
     <div className="rounded-[24px] bg-white border border-[#E2E8F0] shadow-[0_10px_30px_-18px_rgba(15,23,42,0.08)] overflow-hidden">
       {/* Barre d'onglets soulignés + lien Paramètres de notification */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E2E8F0] px-5 sm:px-6 pt-3">
-        <div
-          role="tablist"
-          aria-label="Filtrer les notifications"
-          className="flex items-center gap-5 overflow-x-auto -mb-px"
-        >
-          {tabs.map((tab) => {
-            const active = filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilter(tab.id)}
-                className={`relative inline-flex items-center gap-2 whitespace-nowrap pb-3 text-xs sm:text-sm font-medium transition border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-2 rounded-t-sm ${
-                  active
-                    ? 'border-[#3442D9] text-[#0F172A] font-semibold'
-                    : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`text-[11px] tabular-nums ${
-                    active ? 'text-[#3442D9] font-semibold' : 'text-[#94A3B8]'
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpenNotificationSettings}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto pb-3 text-xs font-medium text-[#64748B] transition hover:text-[#3442D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-2 rounded-md"
-        >
-          <Settings className="h-3.5 w-3.5" />
-          Paramètres de notification
-        </button>
-      </div>
+      <NotificationTabs
+        tabs={tabs}
+        activeFilter={filter}
+        onSelectFilter={setFilter}
+        onOpenNotificationSettings={onOpenNotificationSettings}
+      />
 
       {/* Contenu : regroupement chronologique ou état vide */}
       {groupedSections.length === 0 ? (

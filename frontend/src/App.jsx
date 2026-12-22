@@ -22,20 +22,16 @@ import {
   computeTypeCounts,
   computeResponseRate,
 } from './utils/stats';
+import { useAuth } from './hooks/useAuth';
 import { useNotifications } from './hooks/useNotifications';
-import {
-  TYPE_ORDER,
-  DEFAULT_PREFS,
-} from './data/constants';
+import { TYPE_ORDER } from './data/constants';
 import { INITIAL_APPLICATIONS } from './data/mockData';
 
 // --- APPLICATION PRINCIPALE ---
 export default function App() {
-  const [user, setUser] = useState(null);
   const [apps, setApps] = useState(INITIAL_APPLICATIONS);
   const [page, setPage] = useState('dashboard'); // dashboard | list | kanban | followups | stats | notifications | settings
   const [settingsTab, setSettingsTab] = useState('profile'); // profile | notifications | appearance | account
-  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all'); // all | stage | alternance | emploi
@@ -58,6 +54,8 @@ export default function App() {
     setTimeout(() => setToast(''), 2600);
   };
 
+  const { user, prefs, login, logout, saveSettings } = useAuth(notify);
+
   const counts = useMemo(() => computeStatusCounts(apps), [apps]);
 
   const typeCounts = useMemo(() => computeTypeCounts(apps), [apps]);
@@ -79,12 +77,6 @@ export default function App() {
   const openNotificationSettings = () => {
     setSettingsTab('notifications');
     setPage('settings');
-  };
-
-  const handleSaveSettings = ({ user: nextUser, prefs: nextPrefs }) => {
-    setUser(nextUser);
-    setPrefs(nextPrefs);
-    notify('Paramètres enregistrés avec succès.');
   };
 
   const handleTypeSelect = (typeKey) => {
@@ -174,7 +166,7 @@ export default function App() {
     notify('Candidature supprimée.');
   };
 
-  if (!user) return <AuthPage onSuccess={setUser} />;
+  if (!user) return <AuthPage onSuccess={login} />;
 
   const responseRate = computeResponseRate(apps.length, counts.envoyee);
 
@@ -203,7 +195,7 @@ export default function App() {
           typeCounts={typeCounts}
           onSelectType={handleTypeSelect}
           user={user}
-          onLogout={() => setUser(null)}
+          onLogout={logout}
         />
 
         {/* CONTENU PRINCIPAL */}
@@ -299,9 +291,9 @@ export default function App() {
               prefs={prefs}
               appsCount={apps.length}
               readCount={readIds.length}
-              onSaveSettings={handleSaveSettings}
+              onSaveSettings={saveSettings}
               onResetReadNotifications={resetReadNotifications}
-              onLogout={() => setUser(null)}
+              onLogout={logout}
             />
           )}
         </main>

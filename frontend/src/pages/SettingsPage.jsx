@@ -75,7 +75,6 @@ export function SettingsPage({
     draftPrefs.followUpDays !== prefs.followUpDays ||
     draftPrefs.alertFollowUp !== prefs.alertFollowUp ||
     draftPrefs.alertInterview !== prefs.alertInterview ||
-    draftPrefs.weeklySummary !== prefs.weeklySummary ||
     draftPrefs.density !== prefs.density ||
     draftPrefs.cardGlow !== prefs.cardGlow;
 
@@ -249,15 +248,6 @@ export function SettingsPage({
                 checked={draftPrefs.alertInterview}
                 onChange={(val) =>
                   setDraftPrefs((prev) => ({ ...prev, alertInterview: val }))
-                }
-              />
-              <ToggleSwitch
-                id="toggle-weekly-summary"
-                label="Résumé hebdomadaire"
-                description="Recevoir chaque lundi matin le bilan de vos candidatures et relances prioritaires."
-                checked={draftPrefs.weeklySummary}
-                onChange={(val) =>
-                  setDraftPrefs((prev) => ({ ...prev, weeklySummary: val }))
                 }
               />
             </div>

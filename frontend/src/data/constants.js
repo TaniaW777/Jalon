@@ -73,7 +73,6 @@ export const DEFAULT_PREFS = {
   followUpDays: 7,
   alertFollowUp: true,
   alertInterview: true,
-  weeklySummary: false,
   density: 'comfortable',
   cardGlow: true,
 };

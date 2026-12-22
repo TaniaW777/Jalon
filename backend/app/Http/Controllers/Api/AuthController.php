@@ -24,6 +24,7 @@ class AuthController extends Controller
             'password' => $data['password'],
         ]);
 
+        $user->load(['preference', 'readNotificationEntries']);
         $token = $user->createToken('jalon-web')->plainTextToken;
 
         return response()->json([
@@ -44,6 +45,7 @@ class AuthController extends Controller
             ], 401);
         }
 
+        $user->load(['preference', 'readNotificationEntries']);
         $token = $user->createToken('jalon-web')->plainTextToken;
 
         return response()->json([
@@ -54,8 +56,10 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
+        $user = $request->user()->load(['preference', 'readNotificationEntries']);
+
         return response()->json([
-            'user' => new UserResource($request->user()),
+            'user' => new UserResource($user),
         ]);
     }
 

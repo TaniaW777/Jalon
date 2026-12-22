@@ -1,0 +1,21 @@
+# Environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Dépendances et builds
+node_modules/
+vendor/
+dist/
+build/
+
+# Logs et système
+*.log
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp

@@ -17,32 +17,11 @@ class ApplicationController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = $request->user()->applications();
-
-        if ($request->filled('statut') && in_array($request->string('statut')->toString(), Application::STATUSES, true)) {
-            $query->where('statut', $request->string('statut')->toString());
-        }
-
-        if ($request->filled('type') && in_array($request->string('type')->toString(), Application::TYPES, true)) {
-            $query->where('type', $request->string('type')->toString());
-        }
-
-        if ($request->filled('search')) {
-            $term = trim($request->string('search')->toString());
-            if ($term !== '') {
-                $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
-                $pattern = "%{$escapedTerm}%";
-
-                $query->where(function ($subQuery) use ($pattern) {
-                    $subQuery
-                        ->where('entreprise', 'like', $pattern)
-                        ->orWhere('poste', 'like', $pattern)
-                        ->orWhere('notes', 'like', $pattern);
-                });
-            }
-        }
-
-        $applications = $query
+        $applications = $request->user()
+            ->applications()
+            ->forStatus($request->query('statut'))
+            ->forType($request->query('type'))
+            ->search($request->query('search'))
             ->orderByDesc('date_envoi')
             ->orderByDesc('id')
             ->get();

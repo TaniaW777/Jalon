@@ -41,6 +41,7 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json([
+                'code' => 'INVALID_CREDENTIALS',
                 'message' => 'Adresse email ou mot de passe incorrect.',
             ], 401);
         }

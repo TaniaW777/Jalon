@@ -16,6 +16,7 @@ import { daysAgoISO, formatDateFR } from './utils/dates';
 import { useAuth } from './hooks/useAuth';
 import { useApplications } from './hooks/useApplications';
 import { useNotifications } from './hooks/useNotifications';
+import { useToast } from './hooks/useToast';
 
 // --- APPLICATION PRINCIPALE ---
 export default function App() {
@@ -23,7 +24,7 @@ export default function App() {
   const [settingsTab, setSettingsTab] = useState('profile'); // profile | notifications | appearance | account
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [toast, setToast] = useState('');
+  const { toast, notify } = useToast();
   const [form, setForm] = useState(() => ({
     entreprise: '',
     poste: '',
@@ -33,11 +34,6 @@ export default function App() {
     statut: 'envoyee',
     notes: '',
   }));
-
-  const notify = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 2600);
-  };
 
   const { user, prefs, login, logout, saveSettings } = useAuth(notify);
 

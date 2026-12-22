@@ -12,29 +12,18 @@ import { FollowUpsPage } from './pages/FollowUpsPage';
 import { StatsPage } from './pages/StatsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { daysAgoISO, formatDateFR } from './utils/dates';
+import { formatDateFR } from './utils/dates';
 import { useAuth } from './hooks/useAuth';
 import { useApplications } from './hooks/useApplications';
+import { useApplicationForm } from './hooks/useApplicationForm';
 import { useNotifications } from './hooks/useNotifications';
 import { useToast } from './hooks/useToast';
 
 // --- APPLICATION PRINCIPALE ---
 export default function App() {
-  const [page, setPage] = useState('dashboard'); // dashboard | list | kanban | followups | stats | notifications | settings
-  const [settingsTab, setSettingsTab] = useState('profile'); // profile | notifications | appearance | account
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
+  const [page, setPage] = useState('dashboard');
+  const [settingsTab, setSettingsTab] = useState('profile');
   const { toast, notify } = useToast();
-  const [form, setForm] = useState(() => ({
-    entreprise: '',
-    poste: '',
-    type: 'stage',
-    lien: '',
-    date_envoi: daysAgoISO(0),
-    statut: 'envoyee',
-    notes: '',
-  }));
-
   const { user, prefs, login, logout, saveSettings } = useAuth(notify);
 
   const {
@@ -60,6 +49,17 @@ export default function App() {
   } = useApplications(prefs.followUpDays, notify);
 
   const {
+    modalOpen,
+    editing,
+    form,
+    setForm,
+    openCreate,
+    openEdit,
+    closeModal,
+    handleSubmit,
+  } = useApplicationForm(saveApplication);
+
+  const {
     notifications,
     readIds,
     unreadCount,
@@ -76,41 +76,6 @@ export default function App() {
   const handleTypeSelect = (typeKey) => {
     toggleTypeFilter(typeKey);
     setPage('list');
-  };
-
-  const openCreate = () => {
-    setEditing(null);
-    setForm({
-      entreprise: '',
-      poste: '',
-      type: 'stage',
-      lien: '',
-      date_envoi: daysAgoISO(0),
-      statut: 'envoyee',
-      notes: '',
-    });
-    setModalOpen(true);
-  };
-
-  const openEdit = (app) => {
-    setEditing(app);
-    setForm({
-      entreprise: app.entreprise,
-      poste: app.poste,
-      type: app.type || 'stage',
-      lien: app.lien || '',
-      date_envoi: app.date_envoi,
-      statut: app.statut,
-      notes: app.notes || '',
-    });
-    setModalOpen(true);
-  };
-
-  const handleSave = (e) => {
-    e.preventDefault();
-    if (!form.entreprise.trim() || !form.poste.trim() || !form.date_envoi) return;
-    saveApplication(form, editing);
-    setModalOpen(false);
   };
 
   if (!user) return <AuthPage onSuccess={login} />;
@@ -261,8 +226,8 @@ export default function App() {
         editing={editing}
         form={form}
         onChangeForm={setForm}
-        onClose={() => setModalOpen(false)}
-        onSubmit={handleSave}
+        onClose={closeModal}
+        onSubmit={handleSubmit}
       />
     </div>
   );

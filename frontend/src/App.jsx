@@ -5,6 +5,13 @@ import { GlowCard, FloatingInput, CenteredModal } from './components/ui';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import {
+  daysAgoISO,
+  TODAY_ISO,
+  getDaysSince,
+  needsFollowUp,
+  formatDateFR,
+} from './utils/dates';
+import {
   LayoutDashboard,
   List,
   Columns3,
@@ -95,14 +102,6 @@ const TYPE_CONFIG = {
 
 const TYPE_ORDER = ['stage', 'alternance', 'emploi'];
 
-const daysAgoISO = (days) => {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().split('T')[0];
-};
-
-const TODAY_ISO = daysAgoISO(0);
-
 // --- DONNÉES D'EXEMPLE ---
 const INITIAL_APPLICATIONS = [
   {
@@ -166,27 +165,6 @@ const INITIAL_APPLICATIONS = [
     notes: 'Poste pourvu en interne. Garder le contact.',
   },
 ];
-
-// --- UTILITAIRES ---
-const getDaysSince = (isoDate) => {
-  if (!isoDate) return 0;
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const target = new Date(isoDate + 'T00:00:00');
-  return Math.max(0, Math.floor((now - target) / 86400000));
-};
-
-const needsFollowUp = (app, followUpDays = 7) =>
-  app.statut === 'envoyee' && getDaysSince(app.date_envoi) >= followUpDays;
-
-const formatDateFR = (isoDate) => {
-  if (!isoDate) return '—';
-  return new Date(isoDate + 'T00:00:00').toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-};
 
 // --- BADGE STATUT ---
 function StatusBadge({ status, showFollowUp = false, days = 0 }) {

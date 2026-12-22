@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Check,
 } from 'lucide-react';
-import { FloatingInput } from './FloatingInput';
+import { FloatingInput } from '../components/FloatingInput';
 
 function ToggleSwitch({ id, label, description, checked, onChange }) {
   return (

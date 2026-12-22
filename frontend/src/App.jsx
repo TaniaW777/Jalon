@@ -7,6 +7,7 @@ import { Toast } from './components/Toast';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
 import { OverviewCard } from './components/OverviewCard';
+import { WeeklyProgressCard } from './components/WeeklyProgressCard';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
@@ -317,35 +318,7 @@ export default function App() {
                 <OverviewCard totalApps={apps.length} counts={counts} />
 
                 {/* Progression hebdomadaire */}
-                <GlowCard className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-6 shadow-sm flex flex-col justify-between">
-                  <div>
-                    <h2 className="text-sm font-bold text-[#0F172A]">Progression hebdomadaire</h2>
-                    <p className="text-xs text-[#64748B]">Candidatures & réponses</p>
-                  </div>
-                  <svg viewBox="0 0 260 110" className="w-full h-28 mt-3">
-                    <path
-                      d="M10 92 Q45 75 75 82 T140 52 T205 28 T250 40"
-                      fill="none"
-                      stroke="#1B1D4E"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M10 100 Q50 94 90 88 T165 72 T250 56"
-                      fill="none"
-                      stroke="#5A67F2"
-                      strokeWidth="2.5"
-                      strokeDasharray="4 4"
-                      strokeLinecap="round"
-                    />
-                    <circle cx="205" cy="28" r="5" fill="#5A67F2" />
-                  </svg>
-                  <div className="flex justify-between text-[10px] font-semibold text-[#94A3B8] px-1">
-                    {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => (
-                      <span key={i}>{d}</span>
-                    ))}
-                  </div>
-                </GlowCard>
+                <WeeklyProgressCard apps={apps} />
 
                 {/* Objectif & Succès */}
                 <GlowCard className="rounded-[24px] bg-white border border-[#E2E8F0]/80 p-6 shadow-sm flex flex-col justify-between">

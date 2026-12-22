@@ -15,13 +15,22 @@ export function ApplicationDetailModal({
   onClose,
   onChangeStatus,
   onChangeNotes,
+  onBlurNotes,
+  notesStatus,
   onEdit,
   onDelete,
 }) {
+  const handleClose = () => {
+    if (application && onBlurNotes) {
+      onBlurNotes(application.id, application.notes || '');
+    }
+    onClose();
+  };
+
   return (
     <CenteredModal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       ariaLabel={
         application ? `Carnet de route : ${application.entreprise}` : 'Carnet de route'
       }
@@ -89,14 +98,31 @@ export function ApplicationDetailModal({
             )}
           </div>
 
-          <FloatingInput
-            id="detail-notes"
-            label="Notes"
-            multiline
-            value={application.notes || ''}
-            onChange={(e) => onChangeNotes(application.id, e.target.value)}
-            placeholder="Ajoutez vos notes, contacts ou prochaines étapes…"
-          />
+          <div className="space-y-1.5">
+            <FloatingInput
+              id="detail-notes"
+              label="Notes"
+              multiline
+              value={application.notes || ''}
+              onChange={(e) => onChangeNotes(application.id, e.target.value)}
+              onBlur={(e) => onBlurNotes && onBlurNotes(application.id, e.target.value)}
+              placeholder="Ajoutez vos notes, contacts ou prochaines étapes…"
+            />
+            {notesStatus?.state && notesStatus.state !== 'idle' && (
+              <p
+                role={notesStatus.state === 'error' ? 'alert' : 'status'}
+                className={`text-[11px] font-medium px-1 ${
+                  notesStatus.state === 'error'
+                    ? 'text-red-600'
+                    : notesStatus.state === 'saved'
+                      ? 'text-[#15803D]'
+                      : 'text-[#64748B]'
+                }`}
+              >
+                {notesStatus.message}
+              </p>
+            )}
+          </div>
 
           <div className="pt-4 border-t border-[#F1F5F9] flex items-center justify-between gap-3">
             <button

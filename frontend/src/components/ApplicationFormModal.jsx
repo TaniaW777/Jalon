@@ -14,6 +14,8 @@ export function ApplicationFormModal({
   editing,
   form,
   onChangeForm,
+  submitting = false,
+  error = '',
   onClose,
   onSubmit,
 }) {
@@ -23,12 +25,21 @@ export function ApplicationFormModal({
       onClose={onClose}
       ariaLabel={editing ? "Modifier l'expédition" : 'Nouvelle candidature'}
     >
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
         <div className="pr-10">
           <h2 className="text-xl font-bold text-[#0F172A]">
             {editing ? "Modifier l'expédition" : 'Nouvelle candidature'}
           </h2>
         </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700"
+          >
+            {error}
+          </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <FloatingInput
@@ -136,15 +147,17 @@ export function ApplicationFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl px-4 py-2.5 text-xs font-semibold text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1"
+            disabled={submitting}
+            className="rounded-xl px-4 py-2.5 text-xs font-semibold text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1"
           >
             Annuler
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-[#5A67F2] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(90,103,242,0.24)] transition hover:bg-[#4F5CE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1"
+            disabled={submitting}
+            className="rounded-xl bg-[#5A67F2] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(90,103,242,0.24)] transition hover:bg-[#4F5CE6] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3442D9] focus-visible:ring-offset-1"
           >
-            Enregistrer
+            {submitting ? 'Enregistrement…' : 'Enregistrer'}
           </button>
         </div>
       </form>

@@ -6,12 +6,13 @@ import { FloatingInput } from '../components/FloatingInput';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function AuthPage({ onSuccess }) {
+export function AuthPage({ onLogin, onRegister }) {
   const [mode, setMode] = useState('login');
   const [showPwd, setShowPwd] = useState(false);
   const [showConfirmPwd, setShowConfirmPwd] = useState(false);
   const [form, setForm] = useState({ nom: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -26,8 +27,9 @@ export function AuthPage({ onSuccess }) {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
 
     const trimmedEmail = form.email.trim();
@@ -50,8 +52,8 @@ export function AuthPage({ onSuccess }) {
       return;
     }
     if (mode === 'register') {
-      if (form.password.length < 6) {
-        setError('Le mot de passe doit contenir au moins 6 caractères.');
+      if (form.password.length < 8) {
+        setError('Le mot de passe doit contenir au moins 8 caractères.');
         return;
       }
       if (form.password !== form.confirm) {
@@ -60,17 +62,26 @@ export function AuthPage({ onSuccess }) {
       }
     }
 
-    const fallbackName =
-      trimmedEmail.split('@')[0]?.replace(/[._-]+/g, ' ').trim() || 'Utilisateur';
-    const displayName =
-      mode === 'register'
-        ? trimmedName
-        : fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1);
-
-    onSuccess({
-      name: displayName,
-      email: trimmedEmail,
-    });
+    setSubmitting(true);
+    try {
+      if (mode === 'register') {
+        await onRegister({
+          name: trimmedName,
+          email: trimmedEmail,
+          password: form.password,
+          password_confirmation: form.confirm,
+        });
+      } else {
+        await onLogin({
+          email: trimmedEmail,
+          password: form.password,
+        });
+      }
+    } catch (err) {
+      setError(err?.message || 'Une erreur est survenue lors de la connexion.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -180,9 +191,16 @@ export function AuthPage({ onSuccess }) {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#5A67F2] py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(90,103,242,0.35)] transition hover:bg-[#4F5CE6] active:scale-[0.98]"
+              disabled={submitting}
+              className="w-full rounded-xl bg-[#5A67F2] py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(90,103,242,0.35)] transition hover:bg-[#4F5CE6] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65"
             >
-              {mode === 'login' ? 'Se connecter' : "S'inscrire"}
+              {submitting
+                ? mode === 'login'
+                  ? 'Connexion…'
+                  : 'Création du compte…'
+                : mode === 'login'
+                  ? 'Se connecter'
+                  : "S'inscrire"}
             </button>
           </form>
 
@@ -191,7 +209,8 @@ export function AuthPage({ onSuccess }) {
             <button
               type="button"
               onClick={handleToggleMode}
-              className="font-semibold text-[#5A67F2] hover:underline"
+              disabled={submitting}
+              className="font-semibold text-[#5A67F2] hover:underline disabled:opacity-60"
             >
               {mode === 'login' ? "S'inscrire" : 'Se connecter'}
             </button>

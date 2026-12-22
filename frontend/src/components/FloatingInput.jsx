@@ -6,6 +6,7 @@ export function FloatingInput({
   type = 'text',
   value,
   onChange,
+  onBlur,
   placeholder,
   rightIcon,
   multiline = false,
@@ -16,6 +17,11 @@ export function FloatingInput({
 }) {
   const [isFocused, setIsFocused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+
+  const handleBlur = (e) => {
+    setIsFocused(false);
+    if (onBlur) onBlur(e);
+  };
 
   const hasValue = value !== undefined && value !== null && String(value).length > 0;
   const isFloated = isFocused || isHovered || hasValue || type === 'date';
@@ -48,7 +54,7 @@ export function FloatingInput({
             value={value}
             onChange={onChange}
             onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
+            onBlur={handleBlur}
             placeholder={isFloated ? placeholder : ''}
             className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] shadow-[0_2px_10px_rgba(15,23,42,0.03)] outline-none transition hover:border-[#CBD5E1] focus:border-[#5A67F2] focus:shadow-[0_4px_16px_rgba(90,103,242,0.12)]"
           />
@@ -59,7 +65,7 @@ export function FloatingInput({
             value={value}
             onChange={onChange}
             onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
+            onBlur={handleBlur}
             placeholder={isFloated ? placeholder : ''}
             max={max}
             min={min}

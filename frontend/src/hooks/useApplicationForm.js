@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { daysAgoISO } from '../utils/dates';
+import { daysAgoISO, TODAY_ISO } from '../utils/dates';
+
+const isValidHttpUrl = (value) => {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
 
 const createEmptyForm = () => ({
   entreprise: '',
@@ -57,6 +66,17 @@ export function useApplicationForm(onSaveApplication) {
 
     if (!form.entreprise.trim() || !form.poste.trim() || !form.date_envoi) {
       setFormError('Veuillez renseigner les champs obligatoires.');
+      return;
+    }
+
+    if (form.date_envoi > TODAY_ISO) {
+      setFormError("La date d'envoi ne peut pas être dans le futur.");
+      return;
+    }
+
+    const trimmedLien = form.lien?.trim() || '';
+    if (trimmedLien && !isValidHttpUrl(trimmedLien)) {
+      setFormError("Le lien de l'offre doit commencer par http:// ou https://.");
       return;
     }
 

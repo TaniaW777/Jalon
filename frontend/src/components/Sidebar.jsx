@@ -71,7 +71,7 @@ export function Sidebar({
         </nav>
 
         <div className="pt-2 space-y-2">
-          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
             Types
           </p>
           <div className="flex flex-wrap gap-1.5 md:flex-col md:gap-1 text-xs">

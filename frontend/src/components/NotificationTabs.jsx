@@ -32,7 +32,7 @@ export function NotificationTabs({
               <span>{tab.label}</span>
               <span
                 className={`text-[11px] tabular-nums ${
-                  active ? 'text-[#3442D9] font-semibold' : 'text-[#94A3B8]'
+                  active ? 'text-[#3442D9] font-semibold' : 'text-[#64748B]'
                 }`}
               >
                 {tab.count}

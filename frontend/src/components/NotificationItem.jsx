@@ -68,7 +68,7 @@ export function NotificationItem({
 
             <p className="text-xs text-[#64748B] leading-relaxed">{item.description}</p>
 
-            <p className="text-[11px] text-[#94A3B8]">
+            <p className="text-[11px] text-[#64748B]">
               {item.app.poste} · Envoyée le {formatDateFR(item.app.date_envoi)}
             </p>
           </div>

@@ -121,7 +121,7 @@ export function WeeklyProgressCard({ apps }) {
         )}
       </svg>
 
-      <div className="flex justify-between text-[10px] font-semibold text-[#94A3B8] px-1">
+      <div className="flex justify-between text-[10px] font-semibold text-[#64748B] px-1">
         {days.map((d) => (
           <span key={d.iso} title={`${d.iso} : ${d.sent} envoyée(s), ${d.responses} réponse(s)`}>
             {d.label}

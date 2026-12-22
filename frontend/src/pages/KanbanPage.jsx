@@ -13,7 +13,7 @@ export function KanbanPage({ apps, followUpDays, onChangeStatus, onSelectApp }) 
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 items-start">
       {STATUS_ORDER.map((status) => (
         <KanbanColumn
           key={status}

@@ -12,14 +12,18 @@ import {
   formatDateFR,
 } from './utils/dates';
 import {
+  STATUS_CONFIG,
+  STATUS_ORDER,
+  TYPE_CONFIG,
+  TYPE_ORDER,
+  DEFAULT_PREFS,
+} from './data/constants';
+import {
   LayoutDashboard,
   List,
   Columns3,
   Clock,
   BarChart3,
-  Briefcase,
-  GraduationCap,
-  Building2,
   CheckCircle2,
   CheckCheck,
   Plus,
@@ -33,74 +37,9 @@ import {
   X,
   Edit3,
   Trash2,
-  Send,
-  CalendarClock,
-  XCircle,
   Filter,
   Sparkles,
 } from 'lucide-react';
-
-// --- CONFIGURATION DES STATUTS ---
-const STATUS_CONFIG = {
-  envoyee: {
-    label: 'Envoyée',
-    short: 'En montée',
-    icon: Send,
-    color: '#FF7B54',
-    bg: '#FFF1EC',
-    text: '#C2410C',
-    dot: '#FF7B54',
-  },
-  entretien: {
-    label: 'Entretien',
-    short: "Camp d'étape",
-    icon: CalendarClock,
-    color: '#EAB308',
-    bg: '#FEF9C3',
-    text: '#A16207',
-    dot: '#EAB308',
-  },
-  acceptee: {
-    label: 'Acceptée',
-    short: 'Sommet',
-    icon: CheckCircle2,
-    color: '#16A34A',
-    bg: '#DCFCE7',
-    text: '#15803D',
-    dot: '#16A34A',
-  },
-  refusee: {
-    label: 'Refusée',
-    short: 'Camp de base',
-    icon: XCircle,
-    color: '#64748B',
-    bg: '#F1F5F9',
-    text: '#475569',
-    dot: '#94A3B8',
-  },
-};
-
-const STATUS_ORDER = ['envoyee', 'entretien', 'acceptee', 'refusee'];
-
-const TYPE_CONFIG = {
-  stage: {
-    label: 'Stage',
-    sidebarLabel: 'Stages',
-    icon: GraduationCap,
-  },
-  alternance: {
-    label: 'Alternance',
-    sidebarLabel: 'Alternance',
-    icon: Building2,
-  },
-  emploi: {
-    label: 'Emploi',
-    sidebarLabel: 'Emploi',
-    icon: Briefcase,
-  },
-};
-
-const TYPE_ORDER = ['stage', 'alternance', 'emploi'];
 
 // --- DONNÉES D'EXEMPLE ---
 const INITIAL_APPLICATIONS = [
@@ -401,14 +340,7 @@ export default function App() {
   const [apps, setApps] = useState(INITIAL_APPLICATIONS);
   const [page, setPage] = useState('dashboard'); // dashboard | list | kanban | followups | stats | notifications | settings
   const [settingsTab, setSettingsTab] = useState('profile'); // profile | notifications | appearance | account
-  const [prefs, setPrefs] = useState({
-    followUpDays: 7,
-    alertFollowUp: true,
-    alertInterview: true,
-    weeklySummary: false,
-    density: 'comfortable',
-    cardGlow: true,
-  });
+  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [readIds, setReadIds] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');

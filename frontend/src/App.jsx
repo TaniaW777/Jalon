@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailModal } from './components/ApplicationDetailModal';
+import { KanbanColumn } from './components/KanbanColumn';
 import { NotificationsPage } from './components/NotificationsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
@@ -495,51 +496,22 @@ export default function App() {
           {/* PAGE 3 : COLONNES (KANBAN) */}
           {page === 'kanban' && (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {STATUS_ORDER.map((status) => {
-                const colApps = apps.filter((a) => a.statut === status);
-                return (
-                  <div
-                    key={status}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragId) {
-                        changeStatus(dragId, status);
-                        setDragId(null);
-                      }
-                    }}
-                    className="rounded-[22px] bg-[#EEF0F6] p-3.5 min-h-[380px] space-y-3"
-                  >
-                    <div className="flex items-center justify-between px-1">
-                      <span className="text-xs font-bold text-[#0F172A]">
-                        {STATUS_CONFIG[status].label}
-                      </span>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#475569]">
-                        {colApps.length}
-                      </span>
-                    </div>
-                    {colApps.map((app) => (
-                      <GlowCard
-                        key={app.id}
-                        draggable
-                        onDragStart={() => setDragId(app.id)}
-                        onClick={() => setSelected(app)}
-                        className="cursor-grab active:cursor-grabbing rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm"
-                      >
-                        <p className="font-bold text-sm text-[#0F172A]">{app.entreprise}</p>
-                        <p className="text-xs text-[#64748B] mt-1">{app.poste}</p>
-                        <div className="mt-3 flex items-center justify-between text-[11px] text-[#64748B]">
-                          <span className="tabular-nums">{formatDateFR(app.date_envoi)}</span>
-                          {needsFollowUp(app, prefs.followUpDays) && (
-                            <span className="rounded-full bg-[#FFF1EC] px-2 py-0.5 font-semibold text-[#C2410C]">
-                              À relancer · {getDaysSince(app.date_envoi)} j
-                            </span>
-                          )}
-                        </div>
-                      </GlowCard>
-                    ))}
-                  </div>
-                );
-              })}
+              {STATUS_ORDER.map((status) => (
+                <KanbanColumn
+                  key={status}
+                  status={status}
+                  applications={apps.filter((a) => a.statut === status)}
+                  followUpDays={prefs.followUpDays}
+                  onDragStartApp={setDragId}
+                  onDropStatus={(targetStatus) => {
+                    if (dragId) {
+                      changeStatus(dragId, targetStatus);
+                      setDragId(null);
+                    }
+                  }}
+                  onSelectApp={setSelected}
+                />
+              ))}
             </div>
           )}
 
